@@ -6,7 +6,7 @@ const productRepo = require('../repositories/productRepository');
 const errorMessages = require('../constants/errorMessages');
 const { getPagination } = require('../utils/pagination');
 
-const placeOrder = async (userId, { addressIndex, paymentMethod }) => {
+const placeOrder = async (userId, { addressIndex, shippingAddress, paymentMethod }) => {
   const user = await userRepo.findById(userId);
   if (!user) {
     const err = new Error(errorMessages.USER_NOT_FOUND);
@@ -21,7 +21,22 @@ const placeOrder = async (userId, { addressIndex, paymentMethod }) => {
     throw err;
   }
 
-  const address = user.addresses[addressIndex];
+  let address = null;
+  if (addressIndex !== undefined && addressIndex !== null && addressIndex !== '') {
+    const idx = parseInt(addressIndex, 10);
+    if (!isNaN(idx) && user.addresses && user.addresses[idx]) {
+      address = user.addresses[idx];
+    }
+  }
+
+  if (!address && shippingAddress && shippingAddress.street && shippingAddress.city) {
+    address = shippingAddress;
+  }
+
+  if (!address && user.addresses && user.addresses.length > 0) {
+    address = user.addresses[0];
+  }
+
   if (!address) {
     const err = new Error(errorMessages.ADDRESS_INDEX_INVALID);
     err.statusCode = 400;
@@ -72,7 +87,7 @@ const placeOrder = async (userId, { addressIndex, paymentMethod }) => {
     deliveryCharge,
     grandTotal,
     shippingAddress: {
-      label: address.label,
+      label: address.label || 'Home',
       street: address.street,
       city: address.city,
       state: address.state,

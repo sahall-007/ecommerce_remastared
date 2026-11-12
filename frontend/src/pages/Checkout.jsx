@@ -113,8 +113,9 @@ export default function Checkout() {
     setSubmitting(true);
     try {
       const res = await placeOrder({
+        addressIndex: selectedAddressIndex,
         shippingAddress: {
-          label: shippingAddress.label,
+          label: shippingAddress.label || 'Home',
           street: shippingAddress.street,
           city: shippingAddress.city,
           state: shippingAddress.state,
