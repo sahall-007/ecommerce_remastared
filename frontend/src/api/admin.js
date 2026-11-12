@@ -1,12 +1,21 @@
 import api from './axios';
 
 // Upload single image via Multer
-export const uploadAdminImage = (file) => {
+export const uploadAdminImage = async (file) => {
   const formData = new FormData();
-  formData.append('image', file, file.name || 'image.jpg');
-  return api.post('/admin/upload', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  });
+  formData.append('image', file, file.name || 'product-photo.jpg');
+  try {
+    return await api.post('/admin/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  } catch (err) {
+    if (err.response?.status === 404) {
+      return await api.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+    }
+    throw err;
+  }
 };
 
 // Users

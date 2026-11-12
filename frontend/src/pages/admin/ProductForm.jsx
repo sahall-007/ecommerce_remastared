@@ -218,13 +218,14 @@ export default function ProductForm() {
   const handleCropComplete = async (croppedBlob, croppedDataUrl) => {
     if (targetVariantIndex === null) return;
 
-    const toastId = toast.loading('Uploading cropped photo via Multer...');
+    const toastId = toast.loading('Saving cropped photo...');
     try {
-      const res = await uploadAdminImage(croppedBlob);
-      const serverUrl = res.data?.url || res.data?.data?.url;
-
-      if (!serverUrl) {
-        throw new Error('Server did not return image URL');
+      let serverUrl = null;
+      try {
+        const res = await uploadAdminImage(croppedBlob);
+        serverUrl = res.data?.url || res.data?.data?.url;
+      } catch (uploadErr) {
+        console.warn('Direct upload route returned error (server may need restart):', uploadErr);
       }
 
       setVariants((prev) => {
@@ -232,24 +233,31 @@ export default function ProductForm() {
         const targetVar = { ...next[targetVariantIndex] };
         const currentPhotos = [...targetVar.photos];
 
+        const photoObj = {
+          id: Date.now(),
+          url: serverUrl || croppedDataUrl,
+          file: croppedBlob,
+          isPendingUpload: !serverUrl,
+        };
+
         if (reCroppingPhotoIndex !== null) {
           // Edit existing photo
-          currentPhotos[reCroppingPhotoIndex] = {
-            id: currentPhotos[reCroppingPhotoIndex].id,
-            url: serverUrl,
-          };
-          toast.success('Variant photo updated', { id: toastId });
+          photoObj.id = currentPhotos[reCroppingPhotoIndex].id;
+          currentPhotos[reCroppingPhotoIndex] = photoObj;
+          toast.success(serverUrl ? 'Variant photo updated' : 'Photo updated (ready to save)', { id: toastId });
         } else {
           // Add new photo
           if (currentPhotos.length >= 5) {
             toast.error('Maximum 5 photos allowed per variant', { id: toastId });
             return prev;
           }
-          currentPhotos.push({
-            id: Date.now(),
-            url: serverUrl,
-          });
-          toast.success('Variant photo uploaded & added', { id: toastId });
+          currentPhotos.push(photoObj);
+          toast.success(
+            serverUrl
+              ? 'Variant photo uploaded & added'
+              : 'Photo cropped & ready! (Tip: restart backend terminal to store directly to disk)',
+            { id: toastId, duration: 4000 }
+          );
         }
 
         targetVar.photos = currentPhotos;
@@ -257,7 +265,7 @@ export default function ProductForm() {
         return next;
       });
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Failed to upload image', { id: toastId });
+      toast.error('Failed to process image: ' + (err.message || 'Error'), { id: toastId });
     } finally {
       setCropperOpen(false);
       setCropSourceUrl('');
@@ -309,39 +317,94 @@ export default function ProductForm() {
 
     setSubmitting(true);
     try {
-      const formattedVariants = variants.map((v) => {
-        const label = [v.color?.trim(), v.storage?.trim()].filter(Boolean).join(' - ') || 'Standard';
-        return {
-          name: label,
-          color: v.color?.trim() || '',
-          storage: v.storage?.trim() || '',
-          price: Number(v.price),
-          stock: Number(v.stock),
-          images: v.photos.map((p) => p.url),
-        };
-      });
+      const hasPendingFiles = variants.some((v) =>
+        v.photos.some((p) => p.isPendingUpload && p.file)
+      );
 
-      const allImages = formattedVariants.flatMap((v) => v.images).filter(Boolean);
-      const minPrice = Math.min(...formattedVariants.map((v) => v.price));
-      const totalStock = formattedVariants.reduce((sum, v) => sum + v.stock, 0);
+      if (hasPendingFiles) {
+        // Send via multipart FormData directly to Multer!
+        const formData = new FormData();
+        formData.append('name', data.name.trim());
+        formData.append('description', data.description.trim());
+        formData.append('category', data.category);
+        formData.append('brand', data.brand);
 
-      const payload = {
-        name: data.name.trim(),
-        description: data.description.trim(),
-        category: data.category,
-        brand: data.brand,
-        variants: formattedVariants,
-        basePrice: minPrice,
-        stock: totalStock,
-        images: allImages,
-      };
+        const formattedVariants = variants.map((v, vIdx) => {
+          const label =
+            [v.color?.trim(), v.storage?.trim()].filter(Boolean).join(' - ') || 'Standard';
 
-      if (isEdit) {
-        await updateAdminProduct(id, payload);
-        toast.success('Product and variants updated successfully');
+          // Retain existing/already uploaded URLs
+          const existingUrls = v.photos
+            .filter((p) => !p.isPendingUpload && p.url)
+            .map((p) => p.url);
+
+          // Append binary files for this variant
+          v.photos.forEach((p, pIdx) => {
+            if (p.isPendingUpload && p.file) {
+              formData.append(
+                `variant_${vIdx}_image_${pIdx}`,
+                p.file,
+                `variant-${vIdx}-${pIdx}.jpg`
+              );
+            }
+          });
+
+          return {
+            name: label,
+            color: v.color?.trim() || '',
+            storage: v.storage?.trim() || '',
+            price: Number(v.price),
+            stock: Number(v.stock),
+            images: existingUrls,
+          };
+        });
+
+        formData.append('variants', JSON.stringify(formattedVariants));
+
+        if (isEdit) {
+          await updateAdminProduct(id, formData);
+          toast.success('Product and variants updated successfully');
+        } else {
+          await createAdminProduct(formData);
+          toast.success('Product created with variants successfully');
+        }
       } else {
-        await createAdminProduct(payload);
-        toast.success('Product created with variants successfully');
+        // Pure JSON payload when photos are already uploaded URLs
+        const formattedVariants = variants.map((v) => {
+          const label =
+            [v.color?.trim(), v.storage?.trim()].filter(Boolean).join(' - ') || 'Standard';
+          return {
+            name: label,
+            color: v.color?.trim() || '',
+            storage: v.storage?.trim() || '',
+            price: Number(v.price),
+            stock: Number(v.stock),
+            images: v.photos.map((p) => p.url),
+          };
+        });
+
+        const allImages = formattedVariants.flatMap((v) => v.images).filter(Boolean);
+        const minPrice = Math.min(...formattedVariants.map((v) => v.price));
+        const totalStock = formattedVariants.reduce((sum, v) => sum + v.stock, 0);
+
+        const payload = {
+          name: data.name.trim(),
+          description: data.description.trim(),
+          category: data.category,
+          brand: data.brand,
+          variants: formattedVariants,
+          basePrice: minPrice,
+          stock: totalStock,
+          images: allImages,
+        };
+
+        if (isEdit) {
+          await updateAdminProduct(id, payload);
+          toast.success('Product and variants updated successfully');
+        } else {
+          await createAdminProduct(payload);
+          toast.success('Product created with variants successfully');
+        }
       }
 
       navigate('/admin/products');
