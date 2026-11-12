@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getProducts } from '../api/products';
+import { getCategories } from '../api/categories';
+import { getBrands } from '../api/brands';
 import FilterSidebar from '../components/product/FilterSidebar';
 import ProductGrid from '../components/product/ProductGrid';
 import Pagination from '../components/common/Pagination';
@@ -14,6 +16,26 @@ export default function ProductListing() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [allBrands, setAllBrands] = useState([]);
+  const [allCategories, setAllCategories] = useState([]);
+
+  // Fetch active Categories and Brands from backend
+  useEffect(() => {
+    getCategories()
+      .then((res) => {
+        const payload = res?.data?.data || res?.data;
+        const list = payload?.categories || (Array.isArray(payload) ? payload : []);
+        setAllCategories(list);
+      })
+      .catch(() => {});
+
+    getBrands()
+      .then((res) => {
+        const payload = res?.data?.data || res?.data;
+        const list = payload?.brands || (Array.isArray(payload) ? payload : []);
+        setAllBrands(list);
+      })
+      .catch(() => {});
+  }, []);
 
   const filters = useMemo(() => ({
     categories: searchParams.get('category') ? searchParams.get('category').split(',') : [],
@@ -91,6 +113,7 @@ export default function ProductListing() {
         <FilterSidebar
           filters={filters}
           brands={allBrands}
+          categories={allCategories}
           onChange={handleFilterChange}
           onClear={handleClear}
         />

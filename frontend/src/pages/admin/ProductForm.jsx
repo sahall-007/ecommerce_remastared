@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -62,25 +62,25 @@ export default function ProductForm() {
     },
   });
 
-  // Load Categories & Brands
+  // Load Categories & Brands exclusively from database
   useEffect(() => {
     Promise.all([
       getCategories().catch(() => getAdminCategories({ limit: 100 })),
       getBrands().catch(() => getAdminBrands({ limit: 100 })),
     ])
       .then(([catRes, brandRes]) => {
-        const catData = catRes.data?.data;
-        const brandData = brandRes.data?.data;
-        const catList = catData?.categories || (Array.isArray(catData) ? catData : []);
-        const brandList = brandData?.brands || (Array.isArray(brandData) ? brandData : []);
+        const catPayload = catRes?.data?.data || catRes?.data;
+        const brandPayload = brandRes?.data?.data || brandRes?.data;
+        const catList = catPayload?.categories || (Array.isArray(catPayload) ? catPayload : []);
+        const brandList = brandPayload?.brands || (Array.isArray(brandPayload) ? brandPayload : []);
 
-        // Default categories if none created yet
-        const defaultCats = catList.length ? catList : [{ name: 'mobile' }, { name: 'laptop' }];
-        setCategories(defaultCats);
+        // Purely reflect dynamic categories and brands from admin
+        setCategories(catList);
         setBrands(brandList);
       })
       .catch(() => {
-        setCategories([{ name: 'mobile' }, { name: 'laptop' }]);
+        setCategories([]);
+        setBrands([]);
       });
   }, []);
 
@@ -292,48 +292,69 @@ export default function ProductForm() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-gray-700">Category</label>
+                <Link to="/admin/categories" className="text-xs text-blue-600 hover:underline">
+                  + Manage Categories
+                </Link>
+              </div>
               <select {...register('category')} className="input-field bg-white">
-                <option value="">Select Category</option>
+                <option value="">
+                  {categories.length > 0 ? 'Select Category' : '-- No categories found (create first) --'}
+                </option>
                 {categories.map((c, i) => {
                   const val = typeof c === 'object' ? c.name : c;
                   return (
-                    <option key={i} value={val} className="capitalize">
+                    <option key={c._id || i} value={val} className="capitalize">
                       {val}
                     </option>
                   );
                 })}
               </select>
-              {errors.category && (
-                <p className="text-xs text-red-500 mt-1">{errors.category.message}</p>
+              {categories.length === 0 ? (
+                <p className="text-xs text-amber-600 mt-1">
+                  No categories created yet.{' '}
+                  <Link to="/admin/categories" className="underline font-semibold hover:text-amber-700">
+                    + Create Category
+                  </Link>
+                </p>
+              ) : (
+                errors.category && (
+                  <p className="text-xs text-red-500 mt-1">{errors.category.message}</p>
+                )
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Brand</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-gray-700">Brand</label>
+                <Link to="/admin/brands" className="text-xs text-blue-600 hover:underline">
+                  + Manage Brands
+                </Link>
+              </div>
               <select {...register('brand')} className="input-field bg-white">
-                <option value="">Select Brand</option>
-                {brands.length > 0 ? (
-                  brands.map((b, i) => {
-                    const val = typeof b === 'object' ? b.name : b;
-                    return (
-                      <option key={i} value={val}>
-                        {val}
-                      </option>
-                    );
-                  })
-                ) : (
-                  <>
-                    <option value="Apple">Apple</option>
-                    <option value="Samsung">Samsung</option>
-                    <option value="Dell">Dell</option>
-                    <option value="HP">HP</option>
-                    <option value="Lenovo">Lenovo</option>
-                    <option value="OnePlus">OnePlus</option>
-                  </>
-                )}
+                <option value="">
+                  {brands.length > 0 ? 'Select Brand' : '-- No brands found (create first) --'}
+                </option>
+                {brands.map((b, i) => {
+                  const val = typeof b === 'object' ? b.name : b;
+                  return (
+                    <option key={b._id || i} value={val}>
+                      {val}
+                    </option>
+                  );
+                })}
               </select>
-              {errors.brand && <p className="text-xs text-red-500 mt-1">{errors.brand.message}</p>}
+              {brands.length === 0 ? (
+                <p className="text-xs text-amber-600 mt-1">
+                  No brands created yet.{' '}
+                  <Link to="/admin/brands" className="underline font-semibold hover:text-amber-700">
+                    + Create Brand
+                  </Link>
+                </p>
+              ) : (
+                errors.brand && <p className="text-xs text-red-500 mt-1">{errors.brand.message}</p>
+              )}
             </div>
           </div>
 

@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 
-const CATEGORIES = ['mobile', 'laptop'];
 const SORT_OPTIONS = [
   { label: 'Price: Low to High', value: 'price_asc' },
   { label: 'Price: High to Low', value: 'price_desc' },
   { label: 'Newest First', value: 'newest' },
 ];
 
-export default function FilterSidebar({ filters, brands, onChange, onClear }) {
+export default function FilterSidebar({ filters, brands = [], categories = [], onChange, onClear }) {
   const [localMin, setLocalMin] = useState(filters.minPrice || '');
   const [localMax, setLocalMax] = useState(filters.maxPrice || '');
 
@@ -49,20 +48,25 @@ export default function FilterSidebar({ filters, brands, onChange, onClear }) {
         </div>
 
         {/* Category */}
-        <div className="mb-5">
-          <h3 className="text-sm font-medium text-gray-700 mb-2">Category</h3>
-          {CATEGORIES.map((cat) => (
-            <label key={cat} className="flex items-center space-x-2 py-1 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={(filters.categories || []).includes(cat)}
-                onChange={() => handleCategory(cat)}
-                className="w-4 h-4 text-blue-500 rounded"
-              />
-              <span className="text-sm capitalize text-gray-600">{cat}</span>
-            </label>
-          ))}
-        </div>
+        {categories.length > 0 && (
+          <div className="mb-5">
+            <h3 className="text-sm font-medium text-gray-700 mb-2">Category</h3>
+            {categories.map((c) => {
+              const cat = typeof c === 'object' ? c.name : c;
+              return (
+                <label key={cat} className="flex items-center space-x-2 py-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={(filters.categories || []).includes(cat)}
+                    onChange={() => handleCategory(cat)}
+                    className="w-4 h-4 text-blue-500 rounded"
+                  />
+                  <span className="text-sm capitalize text-gray-600">{cat}</span>
+                </label>
+              );
+            })}
+          </div>
+        )}
 
         {/* Brand */}
         {brands.length > 0 && (
