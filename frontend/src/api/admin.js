@@ -1,5 +1,14 @@
 import api from './axios';
 
+// Upload single image via Multer
+export const uploadAdminImage = (file) => {
+  const formData = new FormData();
+  formData.append('image', file, file.name || 'image.jpg');
+  return api.post('/admin/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+};
+
 // Users
 export const getUsers = (params) => api.get('/admin/users', { params });
 export const toggleBlockUser = (id) => api.patch(`/admin/users/${id}/block`);

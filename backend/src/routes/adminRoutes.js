@@ -57,10 +57,24 @@ const updateBrandSchema = Joi.object({
   isActive: Joi.boolean().optional(),
 });
 
+// ─── Direct Image Upload (Multer) ───────────────────────────────────────────
+router.post('/upload', upload.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No image file uploaded' });
+  }
+  const imageUrl = `/uploads/${req.file.filename}`;
+  res.json({
+    success: true,
+    message: 'Image uploaded successfully',
+    url: imageUrl,
+    data: { url: imageUrl },
+  });
+});
+
 // ─── Product Management ──────────────────────────────────────────────────────
 router.get('/products', getAdminProducts);
-router.post('/products', upload.array('images', 5), createProduct);
-router.put('/products/:id', upload.array('images', 5), updateProduct);
+router.post('/products', upload.any(), createProduct);
+router.put('/products/:id', upload.any(), updateProduct);
 router.delete('/products/:id', deleteProduct);
 
 // ─── Category Management ─────────────────────────────────────────────────────

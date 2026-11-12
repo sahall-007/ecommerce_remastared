@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { getProductById } from '../../api/products';
-import { createAdminProduct, updateAdminProduct, getAdminCategories, getAdminBrands } from '../../api/admin';
+import { createAdminProduct, updateAdminProduct, getAdminCategories, getAdminBrands, uploadAdminImage } from '../../api/admin';
 import { getCategories } from '../../api/categories';
 import { getBrands } from '../../api/brands';
 import ImageCropperModal from '../../components/admin/ImageCropperModal';
@@ -215,42 +215,55 @@ export default function ProductForm() {
     setCropperOpen(true);
   };
 
-  const handleCropComplete = (croppedBlob, croppedDataUrl) => {
+  const handleCropComplete = async (croppedBlob, croppedDataUrl) => {
     if (targetVariantIndex === null) return;
 
-    setVariants((prev) => {
-      const next = [...prev];
-      const targetVar = { ...next[targetVariantIndex] };
-      const currentPhotos = [...targetVar.photos];
+    const toastId = toast.loading('Uploading cropped photo via Multer...');
+    try {
+      const res = await uploadAdminImage(croppedBlob);
+      const serverUrl = res.data?.url || res.data?.data?.url;
 
-      if (reCroppingPhotoIndex !== null) {
-        // Edit existing photo
-        currentPhotos[reCroppingPhotoIndex] = {
-          ...currentPhotos[reCroppingPhotoIndex],
-          url: croppedDataUrl,
-          file: croppedBlob,
-          isExisting: false,
-        };
-        toast.success('Variant photo updated');
-      } else {
-        // Add new photo
-        if (currentPhotos.length >= 5) {
-          toast.error('Maximum 5 photos allowed per variant');
-          return prev;
-        }
-        currentPhotos.push({
-          id: Date.now(),
-          url: croppedDataUrl,
-          file: croppedBlob,
-          isExisting: false,
-        });
-        toast.success('Variant photo cropped and added');
+      if (!serverUrl) {
+        throw new Error('Server did not return image URL');
       }
 
-      targetVar.photos = currentPhotos;
-      next[targetVariantIndex] = targetVar;
-      return next;
-    });
+      setVariants((prev) => {
+        const next = [...prev];
+        const targetVar = { ...next[targetVariantIndex] };
+        const currentPhotos = [...targetVar.photos];
+
+        if (reCroppingPhotoIndex !== null) {
+          // Edit existing photo
+          currentPhotos[reCroppingPhotoIndex] = {
+            id: currentPhotos[reCroppingPhotoIndex].id,
+            url: serverUrl,
+          };
+          toast.success('Variant photo updated', { id: toastId });
+        } else {
+          // Add new photo
+          if (currentPhotos.length >= 5) {
+            toast.error('Maximum 5 photos allowed per variant', { id: toastId });
+            return prev;
+          }
+          currentPhotos.push({
+            id: Date.now(),
+            url: serverUrl,
+          });
+          toast.success('Variant photo uploaded & added', { id: toastId });
+        }
+
+        targetVar.photos = currentPhotos;
+        next[targetVariantIndex] = targetVar;
+        return next;
+      });
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Failed to upload image', { id: toastId });
+    } finally {
+      setCropperOpen(false);
+      setCropSourceUrl('');
+      setTargetVariantIndex(null);
+      setReCroppingPhotoIndex(null);
+    }
   };
 
   const handleRemovePhoto = (vIndex, photoIndex) => {

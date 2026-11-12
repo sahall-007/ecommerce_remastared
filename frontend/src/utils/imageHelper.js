@@ -30,3 +30,4 @@ export const handleImageError = (e) => {
   e.currentTarget.onerror = null;
   e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
 };
+

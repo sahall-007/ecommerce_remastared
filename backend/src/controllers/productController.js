@@ -67,7 +67,23 @@ const createProduct = async (req, res, next) => {
       }
     }
     data.images = images;
-    if (typeof data.variants === 'string') data.variants = JSON.parse(data.variants);
+    if (typeof data.variants === 'string') {
+      try {
+        data.variants = JSON.parse(data.variants);
+      } catch {}
+    }
+    if (data.variants && Array.isArray(data.variants)) {
+      data.variants = data.variants.map((v) => {
+        if (typeof v.images === 'string') {
+          try {
+            v.images = JSON.parse(v.images);
+          } catch {
+            v.images = [v.images];
+          }
+        }
+        return v;
+      });
+    }
     if (typeof data.tags === 'string') data.tags = JSON.parse(data.tags);
     if (data.price !== undefined && data.basePrice === undefined) data.basePrice = Number(data.price);
     if (data.stock !== undefined) data.stock = Number(data.stock);
@@ -96,7 +112,23 @@ const updateProduct = async (req, res, next) => {
         }
       }
     }
-    if (typeof data.variants === 'string') data.variants = JSON.parse(data.variants);
+    if (typeof data.variants === 'string') {
+      try {
+        data.variants = JSON.parse(data.variants);
+      } catch {}
+    }
+    if (data.variants && Array.isArray(data.variants)) {
+      data.variants = data.variants.map((v) => {
+        if (typeof v.images === 'string') {
+          try {
+            v.images = JSON.parse(v.images);
+          } catch {
+            v.images = [v.images];
+          }
+        }
+        return v;
+      });
+    }
     if (typeof data.tags === 'string') data.tags = JSON.parse(data.tags);
     if (data.price !== undefined && data.basePrice === undefined) data.basePrice = Number(data.price);
     if (data.stock !== undefined) data.stock = Number(data.stock);
