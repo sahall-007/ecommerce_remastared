@@ -1,11 +1,17 @@
 import { useDispatch } from 'react-redux';
 import { updateItem, removeItem } from '../../store/slices/cartSlice';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import toast from 'react-hot-toast';
 
 export default function CartItem({ item }) {
   const dispatch = useDispatch();
-  const imageUrl = item.product?.images?.[0] || 'https://via.placeholder.com/80x80?text=N/A';
+  const rawImage =
+    item.image ||
+    item.product?.images?.[0] ||
+    item.product?.variants?.find((v) => v.name === item.variantName)?.images?.[0] ||
+    item.product?.variants?.[0]?.images?.[0];
+  const imageUrl = getImageUrl(rawImage);
 
   const productId = item.product?._id || item.product;
 
@@ -32,8 +38,8 @@ export default function CartItem({ item }) {
       <img
         src={imageUrl}
         alt={item.product?.name}
-        className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-        onError={(e) => { e.target.src = 'https://via.placeholder.com/80x80?text=N/A'; }}
+        className="w-20 h-20 object-contain p-1 bg-gray-50 rounded-lg flex-shrink-0"
+        onError={handleImageError}
       />
       <div className="flex-1 min-w-0">
         <h3 className="font-medium text-gray-900 text-sm truncate">{item.product?.name || 'Product'}</h3>

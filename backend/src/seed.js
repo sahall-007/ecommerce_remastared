@@ -6,286 +6,254 @@ const Category = require('./models/Category');
 const Brand = require('./models/Brand');
 const User = require('./models/User');
 
+const PHONE_IMG_1 = 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&auto=format&fit=crop&q=80';
+const PHONE_IMG_2 = 'https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600&auto=format&fit=crop&q=80';
+const PHONE_IMG_3 = 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600&auto=format&fit=crop&q=80';
+const PHONE_IMG_4 = 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&auto=format&fit=crop&q=80';
+const PHONE_IMG_5 = 'https://images.unsplash.com/photo-1580910051074-3eb694886505?w=600&auto=format&fit=crop&q=80';
+
+const LAPTOP_IMG_1 = 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80';
+const LAPTOP_IMG_2 = 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&auto=format&fit=crop&q=80';
+const LAPTOP_IMG_3 = 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop&q=80';
+const LAPTOP_IMG_4 = 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80';
+const LAPTOP_IMG_5 = 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600&auto=format&fit=crop&q=80';
+
 const products = [
   // ─── Mobiles ───────────────────────────────────────────────────────────────
   {
-    name: 'iPhone 15',
-    description: 'Apple iPhone 15 with A16 Bionic chip, 48 MP camera, and Dynamic Island.',
-    category: 'mobile',
-    brand: 'Apple',
-    images: ['https://placehold.co/400x400?text=iPhone+15'],
-    variants: [
-      { name: '128GB', price: 79999, stock: 50, sku: 'APL-IP15-128' },
-      { name: '256GB', price: 89999, stock: 30, sku: 'APL-IP15-256' },
-      { name: '512GB', price: 109999, stock: 15, sku: 'APL-IP15-512' },
-    ],
-    tags: ['apple', '5g', 'flagship'],
-  },
-  {
     name: 'iPhone 15 Pro',
-    description: 'Apple iPhone 15 Pro with A17 Pro chip, titanium frame, and USB-C.',
-    category: 'mobile',
+    description: 'Apple iPhone 15 Pro with A17 Pro aerospace-grade titanium design, 48 MP triple camera system with 5x optical zoom, Action button, and USB-C.',
+    category: 'Mobile',
     brand: 'Apple',
-    images: ['https://placehold.co/400x400?text=iPhone+15+Pro'],
     variants: [
-      { name: '256GB', price: 134999, stock: 20, sku: 'APL-IP15P-256' },
-      { name: '512GB', price: 154999, stock: 10, sku: 'APL-IP15P-512' },
-      { name: '1TB', price: 174999, stock: 5, sku: 'APL-IP15P-1TB' },
+      {
+        name: 'Natural Titanium - 256GB',
+        color: 'Natural Titanium',
+        storage: '256GB',
+        price: 134999,
+        stock: 20,
+        images: [PHONE_IMG_1, PHONE_IMG_4],
+        sku: 'APL-IP15P-NT-256',
+      },
+      {
+        name: 'Blue Titanium - 512GB',
+        color: 'Blue Titanium',
+        storage: '512GB',
+        price: 154999,
+        stock: 12,
+        images: [PHONE_IMG_4, PHONE_IMG_1],
+        sku: 'APL-IP15P-BT-512',
+      },
+      {
+        name: 'Black Titanium - 1TB',
+        color: 'Black Titanium',
+        storage: '1TB',
+        price: 174999,
+        stock: 5,
+        images: [PHONE_IMG_1, PHONE_IMG_3],
+        sku: 'APL-IP15P-BLK-1TB',
+      },
     ],
-    tags: ['apple', 'pro', '5g', 'titanium'],
-  },
-  {
-    name: 'Samsung Galaxy S24',
-    description: 'Samsung Galaxy S24 with Snapdragon 8 Gen 3, 50 MP camera, and AI features.',
-    category: 'mobile',
-    brand: 'Samsung',
-    images: ['https://placehold.co/400x400?text=Galaxy+S24'],
-    variants: [
-      { name: '8GB/128GB', price: 74999, stock: 40, sku: 'SAM-S24-128' },
-      { name: '8GB/256GB', price: 84999, stock: 25, sku: 'SAM-S24-256' },
-    ],
-    tags: ['samsung', '5g', 'android', 'flagship'],
+    tags: ['apple', 'pro', '5g', 'flagship'],
   },
   {
     name: 'Samsung Galaxy S24 Ultra',
-    description: 'Samsung Galaxy S24 Ultra with S Pen, 200 MP camera, and titanium frame.',
-    category: 'mobile',
+    description: 'Samsung Galaxy S24 Ultra featuring Galaxy AI, titanium frame, 200MP quad-telephoto camera, integrated S Pen, and Snapdragon 8 Gen 3 for Galaxy.',
+    category: 'Mobile',
     brand: 'Samsung',
-    images: ['https://placehold.co/400x400?text=Galaxy+S24+Ultra'],
     variants: [
-      { name: '12GB/256GB', price: 129999, stock: 15, sku: 'SAM-S24U-256' },
-      { name: '12GB/512GB', price: 149999, stock: 10, sku: 'SAM-S24U-512' },
-      { name: '12GB/1TB', price: 169999, stock: 5, sku: 'SAM-S24U-1TB' },
+      {
+        name: 'Titanium Gray - 256GB',
+        color: 'Titanium Gray',
+        storage: '256GB',
+        price: 129999,
+        stock: 25,
+        images: [PHONE_IMG_2, PHONE_IMG_3],
+        sku: 'SAM-S24U-TG-256',
+      },
+      {
+        name: 'Titanium Black - 512GB',
+        color: 'Titanium Black',
+        storage: '512GB',
+        price: 149999,
+        stock: 15,
+        images: [PHONE_IMG_3, PHONE_IMG_2],
+        sku: 'SAM-S24U-TB-512',
+      },
     ],
-    tags: ['samsung', 'ultra', 's-pen', '5g'],
+    tags: ['samsung', 'ultra', 'galaxy-ai', '5g'],
   },
   {
-    name: 'Samsung Galaxy A55',
-    description: 'Samsung Galaxy A55 with 50 MP OIS camera and 5000 mAh battery.',
-    category: 'mobile',
-    brand: 'Samsung',
-    images: ['https://placehold.co/400x400?text=Galaxy+A55'],
+    name: 'Google Pixel 8 Pro',
+    description: 'Google Pixel 8 Pro engineered by Google with Google Tensor G3, immersive 6.7-inch Super Actua display, and pro-level triple camera system.',
+    category: 'Mobile',
+    brand: 'Google',
     variants: [
-      { name: '8GB/128GB', price: 34999, stock: 60, sku: 'SAM-A55-128' },
-      { name: '8GB/256GB', price: 39999, stock: 40, sku: 'SAM-A55-256' },
+      {
+        name: 'Bay Blue - 128GB',
+        color: 'Bay Blue',
+        storage: '128GB',
+        price: 99999,
+        stock: 20,
+        images: [PHONE_IMG_3, PHONE_IMG_5],
+        sku: 'GOOG-P8P-BLU-128',
+      },
+      {
+        name: 'Obsidian Black - 256GB',
+        color: 'Obsidian Black',
+        storage: '256GB',
+        price: 109999,
+        stock: 14,
+        images: [PHONE_IMG_4, PHONE_IMG_3],
+        sku: 'GOOG-P8P-OBS-256',
+      },
     ],
-    tags: ['samsung', 'mid-range', '5g'],
+    tags: ['google', 'pixel', 'android', 'ai'],
   },
   {
     name: 'OnePlus 12',
-    description: 'OnePlus 12 with Snapdragon 8 Gen 3, Hasselblad camera, and 100W charging.',
-    category: 'mobile',
+    description: 'OnePlus 12 powered by Snapdragon 8 Gen 3, 4th Gen Hasselblad Camera System, 5400 mAh battery with 100W SUPERVOOC charging.',
+    category: 'Mobile',
     brand: 'OnePlus',
-    images: ['https://placehold.co/400x400?text=OnePlus+12'],
     variants: [
-      { name: '12GB/256GB', price: 64999, stock: 30, sku: 'OP-12-256' },
-      { name: '16GB/512GB', price: 74999, stock: 15, sku: 'OP-12-512' },
+      {
+        name: 'Flowy Emerald - 256GB',
+        color: 'Flowy Emerald',
+        storage: '256GB',
+        price: 64999,
+        stock: 30,
+        images: [PHONE_IMG_5, PHONE_IMG_2],
+        sku: 'OP-12-EME-256',
+      },
+      {
+        name: 'Silky Black - 512GB',
+        color: 'Silky Black',
+        storage: '512GB',
+        price: 69999,
+        stock: 18,
+        images: [PHONE_IMG_4, PHONE_IMG_5],
+        sku: 'OP-12-BLK-512',
+      },
     ],
-    tags: ['oneplus', '5g', 'fast-charging'],
-  },
-  {
-    name: 'OnePlus Nord 3',
-    description: 'OnePlus Nord 3 with Dimensity 9000, 50 MP Sony camera, and 80W charging.',
-    category: 'mobile',
-    brand: 'OnePlus',
-    images: ['https://placehold.co/400x400?text=OnePlus+Nord+3'],
-    variants: [
-      { name: '8GB/128GB', price: 33999, stock: 50, sku: 'OP-N3-128' },
-      { name: '16GB/256GB', price: 37999, stock: 30, sku: 'OP-N3-256' },
-    ],
-    tags: ['oneplus', 'mid-range', '5g'],
-  },
-  {
-    name: 'Xiaomi 14',
-    description: 'Xiaomi 14 with Snapdragon 8 Gen 3, Leica camera, and HyperOS.',
-    category: 'mobile',
-    brand: 'Xiaomi',
-    images: ['https://placehold.co/400x400?text=Xiaomi+14'],
-    variants: [
-      { name: '12GB/256GB', price: 59999, stock: 20, sku: 'XMI-14-256' },
-      { name: '16GB/512GB', price: 69999, stock: 10, sku: 'XMI-14-512' },
-    ],
-    tags: ['xiaomi', '5g', 'leica', 'flagship'],
-  },
-  {
-    name: 'Google Pixel 8',
-    description: 'Google Pixel 8 with Tensor G3 chip, Magic Eraser, and 7 years of updates.',
-    category: 'mobile',
-    brand: 'Google',
-    images: ['https://placehold.co/400x400?text=Pixel+8'],
-    variants: [
-      { name: '8GB/128GB', price: 69999, stock: 25, sku: 'GOG-P8-128' },
-      { name: '8GB/256GB', price: 79999, stock: 15, sku: 'GOG-P8-256' },
-    ],
-    tags: ['google', 'pixel', '5g', 'ai'],
-  },
-  {
-    name: 'Realme GT 6',
-    description: 'Realme GT 6 with Snapdragon 8s Gen 3 and 120W ultra charging.',
-    category: 'mobile',
-    brand: 'Realme',
-    images: ['https://placehold.co/400x400?text=Realme+GT+6'],
-    variants: [
-      { name: '12GB/256GB', price: 44999, stock: 35, sku: 'RL-GT6-256' },
-      { name: '16GB/512GB', price: 54999, stock: 20, sku: 'RL-GT6-512' },
-    ],
-    tags: ['realme', '5g', 'fast-charging'],
+    tags: ['oneplus', 'flagship', 'hasselblad'],
   },
 
   // ─── Laptops ───────────────────────────────────────────────────────────────
   {
-    name: 'MacBook Air M3',
-    description: 'Apple MacBook Air with M3 chip, 15.3-inch Liquid Retina display, and up to 18h battery.',
-    category: 'laptop',
+    name: 'MacBook Pro 16" M3 Max',
+    description: 'Apple MacBook Pro 16-inch with M3 Max chip (16-core CPU, 40-core GPU), Liquid Retina XDR display, 22-hour battery life, and complete port array.',
+    category: 'Laptop',
     brand: 'Apple',
-    images: ['https://placehold.co/400x400?text=MacBook+Air+M3'],
     variants: [
-      { name: '8GB/256GB', price: 114900, stock: 20, sku: 'APL-MBA-M3-256' },
-      { name: '16GB/512GB', price: 144900, stock: 15, sku: 'APL-MBA-M3-512' },
-      { name: '24GB/1TB', price: 174900, stock: 8, sku: 'APL-MBA-M3-1TB' },
+      {
+        name: 'Space Black - 36GB RAM / 512GB SSD',
+        color: 'Space Black',
+        storage: '36GB RAM / 512GB SSD',
+        price: 249900,
+        stock: 10,
+        images: [LAPTOP_IMG_1, LAPTOP_IMG_2],
+        sku: 'APL-MBP16-SB-512',
+      },
+      {
+        name: 'Silver - 48GB RAM / 1TB SSD',
+        color: 'Silver',
+        storage: '48GB RAM / 1TB SSD',
+        price: 349900,
+        stock: 6,
+        images: [LAPTOP_IMG_2, LAPTOP_IMG_1],
+        sku: 'APL-MBP16-SLV-1TB',
+      },
     ],
-    tags: ['apple', 'macbook', 'm3', 'ultrabook'],
+    tags: ['apple', 'macbook', 'm3-max', 'pro'],
   },
   {
-    name: 'MacBook Pro 14 M3 Pro',
-    description: 'Apple MacBook Pro 14-inch with M3 Pro chip, Liquid Retina XDR display, and 18h battery.',
-    category: 'laptop',
-    brand: 'Apple',
-    images: ['https://placehold.co/400x400?text=MacBook+Pro+14'],
-    variants: [
-      { name: '18GB/512GB', price: 199900, stock: 10, sku: 'APL-MBP-14-512' },
-      { name: '36GB/1TB', price: 239900, stock: 5, sku: 'APL-MBP-14-1TB' },
-    ],
-    tags: ['apple', 'macbook', 'pro', 'm3-pro'],
-  },
-  {
-    name: 'HP Pavilion 15',
-    description: 'HP Pavilion 15 with Intel Core i5-13th Gen, FHD IPS display, and 8h battery.',
-    category: 'laptop',
-    brand: 'HP',
-    images: ['https://placehold.co/400x400?text=HP+Pavilion+15'],
-    variants: [
-      { name: '8GB/512GB SSD', price: 54999, stock: 30, sku: 'HP-PAV15-512' },
-      { name: '16GB/512GB SSD', price: 64999, stock: 20, sku: 'HP-PAV15-16-512' },
-    ],
-    tags: ['hp', 'pavilion', 'intel', 'everyday'],
-  },
-  {
-    name: 'HP Envy x360',
-    description: 'HP Envy x360 2-in-1 laptop with AMD Ryzen 7, OLED display, and stylus support.',
-    category: 'laptop',
-    brand: 'HP',
-    images: ['https://placehold.co/400x400?text=HP+Envy+x360'],
-    variants: [
-      { name: '16GB/512GB', price: 84999, stock: 15, sku: 'HP-ENVx360-512' },
-      { name: '16GB/1TB', price: 94999, stock: 10, sku: 'HP-ENVx360-1TB' },
-    ],
-    tags: ['hp', 'envy', '2-in-1', 'oled'],
-  },
-  {
-    name: 'Dell XPS 15',
-    description: 'Dell XPS 15 with Intel Core i7-13th Gen, 15.6-inch 4K OLED, and NVIDIA RTX 4060.',
-    category: 'laptop',
+    name: 'Dell XPS 15 9530',
+    description: 'Dell XPS 15 laptop with 13th Gen Intel Core i9-13900H, NVIDIA GeForce RTX 4070 8GB, 3.5K OLED InfinityEdge touch display.',
+    category: 'Laptop',
     brand: 'Dell',
-    images: ['https://placehold.co/400x400?text=Dell+XPS+15'],
     variants: [
-      { name: '16GB/512GB RTX4060', price: 149999, stock: 10, sku: 'DELL-XPS15-512' },
-      { name: '32GB/1TB RTX4060', price: 179999, stock: 5, sku: 'DELL-XPS15-1TB' },
+      {
+        name: 'Platinum Silver - 16GB / 1TB SSD',
+        color: 'Platinum Silver',
+        storage: '16GB / 1TB SSD',
+        price: 199990,
+        stock: 15,
+        images: [LAPTOP_IMG_2, LAPTOP_IMG_3],
+        sku: 'DELL-XPS15-1TB',
+      },
+      {
+        name: 'Platinum Silver - 32GB / 2TB SSD',
+        color: 'Platinum Silver',
+        storage: '32GB / 2TB SSD',
+        price: 249990,
+        stock: 8,
+        images: [LAPTOP_IMG_3, LAPTOP_IMG_2],
+        sku: 'DELL-XPS15-2TB',
+      },
     ],
-    tags: ['dell', 'xps', 'oled', 'nvidia', 'creator'],
+    tags: ['dell', 'xps', 'oled', 'rtx4070'],
   },
   {
-    name: 'Dell Inspiron 15',
-    description: 'Dell Inspiron 15 with Intel Core i5, FHD display, and Windows 11 Home.',
-    category: 'laptop',
-    brand: 'Dell',
-    images: ['https://placehold.co/400x400?text=Dell+Inspiron+15'],
-    variants: [
-      { name: '8GB/512GB', price: 49999, stock: 25, sku: 'DELL-INS15-512' },
-      { name: '16GB/512GB', price: 59999, stock: 15, sku: 'DELL-INS15-16-512' },
-    ],
-    tags: ['dell', 'inspiron', 'budget', 'everyday'],
-  },
-  {
-    name: 'Lenovo ThinkPad X1 Carbon',
-    description: 'Lenovo ThinkPad X1 Carbon Gen 11 — business ultrabook with Intel vPro, MIL-SPEC durability.',
-    category: 'laptop',
+    name: 'Lenovo ThinkPad X1 Carbon Gen 11',
+    description: 'Ultralight enterprise flagship built with carbon fiber, Intel Core i7-1365U vPro, 2.8K OLED anti-glare display, and legendary ThinkPad keyboard.',
+    category: 'Laptop',
     brand: 'Lenovo',
-    images: ['https://placehold.co/400x400?text=ThinkPad+X1+Carbon'],
     variants: [
-      { name: '16GB/512GB', price: 134999, stock: 12, sku: 'LEN-X1C-512' },
-      { name: '32GB/1TB', price: 164999, stock: 8, sku: 'LEN-X1C-1TB' },
+      {
+        name: 'Deep Black - 16GB / 512GB SSD',
+        color: 'Deep Black',
+        storage: '16GB / 512GB SSD',
+        price: 159990,
+        stock: 20,
+        images: [LAPTOP_IMG_4, LAPTOP_IMG_5],
+        sku: 'LEN-X1C11-512',
+      },
+      {
+        name: 'Deep Black - 32GB / 1TB SSD',
+        color: 'Deep Black',
+        storage: '32GB / 1TB SSD',
+        price: 189990,
+        stock: 10,
+        images: [LAPTOP_IMG_5, LAPTOP_IMG_4],
+        sku: 'LEN-X1C11-1TB',
+      },
     ],
     tags: ['lenovo', 'thinkpad', 'business', 'ultrabook'],
   },
   {
-    name: 'Lenovo IdeaPad Slim 5',
-    description: 'Lenovo IdeaPad Slim 5 with AMD Ryzen 5, 14-inch FHD display, and long battery life.',
-    category: 'laptop',
-    brand: 'Lenovo',
-    images: ['https://placehold.co/400x400?text=IdeaPad+Slim+5'],
+    name: 'HP Spectre x360 14',
+    description: 'HP Spectre x360 2-in-1 convertible laptop powered by Intel Core Ultra 7 with built-in NPU for AI, 2.8K OLED touchscreen, and HP rechargeable tilt pen.',
+    category: 'Laptop',
+    brand: 'HP',
     variants: [
-      { name: '8GB/512GB', price: 44999, stock: 35, sku: 'LEN-IPS5-512' },
-      { name: '16GB/512GB', price: 54999, stock: 20, sku: 'LEN-IPS5-16-512' },
+      {
+        name: 'Nightfall Black - 16GB / 1TB SSD',
+        color: 'Nightfall Black',
+        storage: '16GB / 1TB SSD',
+        price: 164999,
+        stock: 12,
+        images: [LAPTOP_IMG_3, LAPTOP_IMG_5],
+        sku: 'HP-SPX360-1TB',
+      },
+      {
+        name: 'Slate Blue - 32GB / 2TB SSD',
+        color: 'Slate Blue',
+        storage: '32GB / 2TB SSD',
+        price: 194999,
+        stock: 7,
+        images: [LAPTOP_IMG_5, LAPTOP_IMG_3],
+        sku: 'HP-SPX360-2TB',
+      },
     ],
-    tags: ['lenovo', 'ideapad', 'budget', 'amd'],
-  },
-  {
-    name: 'Asus ROG Strix G16',
-    description: 'Asus ROG Strix G16 gaming laptop with Intel Core i9, RTX 4070, 165Hz QHD display.',
-    category: 'laptop',
-    brand: 'Asus',
-    images: ['https://placehold.co/400x400?text=ROG+Strix+G16'],
-    variants: [
-      { name: '16GB/1TB RTX4070', price: 169999, stock: 8, sku: 'ASUS-ROG-G16-1TB' },
-      { name: '32GB/2TB RTX4070', price: 199999, stock: 4, sku: 'ASUS-ROG-G16-2TB' },
-    ],
-    tags: ['asus', 'rog', 'gaming', 'nvidia'],
-  },
-  {
-    name: 'Acer Swift 3',
-    description: 'Acer Swift 3 with AMD Ryzen 7, 14-inch FHD IPS display, slim and light design.',
-    category: 'laptop',
-    brand: 'Acer',
-    images: ['https://placehold.co/400x400?text=Acer+Swift+3'],
-    variants: [
-      { name: '8GB/512GB', price: 46999, stock: 25, sku: 'ACR-SW3-512' },
-      { name: '16GB/512GB', price: 54999, stock: 15, sku: 'ACR-SW3-16-512' },
-    ],
-    tags: ['acer', 'swift', 'ultrabook', 'amd'],
-  },
-  {
-    name: 'Microsoft Surface Laptop 5',
-    description: 'Microsoft Surface Laptop 5 with Intel Core i7, PixelSense 13.5-inch display, and Windows 11.',
-    category: 'laptop',
-    brand: 'Microsoft',
-    images: ['https://placehold.co/400x400?text=Surface+Laptop+5'],
-    variants: [
-      { name: '16GB/512GB', price: 109999, stock: 10, sku: 'MS-SL5-512' },
-      { name: '32GB/1TB', price: 139999, stock: 5, sku: 'MS-SL5-1TB' },
-    ],
-    tags: ['microsoft', 'surface', 'windows', 'ultrabook'],
+    tags: ['hp', 'spectre', '2-in-1', 'touchscreen'],
   },
 ];
 
 const seed = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_CONNECTION_STRING);
-    console.log('Connected to MongoDB');
-
-    await Product.deleteMany({});
-    console.log('Cleared existing products');
-
-    const created = await Product.insertMany(
-      products.map((p) => ({
-        ...p,
-        basePrice: p.variants[0].price,
-        stock: p.variants.reduce((acc, v) => acc + (v.stock || 0), 0),
-        soldCount: Math.floor(Math.random() * 20),
-        isActive: true,
-      }))
-    );
-    console.log(`Seeded ${created.length} products successfully`);
+    const connStr = process.env.MONGODB_CONNECTION_STRING || 'mongodb://localhost:27017/ecommerce_remastered';
+    await mongoose.connect(connStr);
+    console.log('Connected to MongoDB for seeding');
 
     // Seed Categories
     await Category.deleteMany({});
@@ -294,26 +262,41 @@ const seed = async () => {
       { name: 'Laptop', description: 'Laptops, notebooks, and ultrabooks', isActive: true },
     ];
     await Category.insertMany(categoriesData);
-    console.log('Seeded initial categories');
+    console.log('Seeded initial categories (Mobile, Laptop)');
 
     // Seed Brands
     await Brand.deleteMany({});
     const brandsData = [
       { name: 'Apple', description: 'Apple Inc. devices and ecosystem', isActive: true },
       { name: 'Samsung', description: 'Samsung electronics and Galaxy devices', isActive: true },
-      { name: 'OnePlus', description: 'Never Settle flagship devices', isActive: true },
-      { name: 'Xiaomi', description: 'Smart innovations for everyone', isActive: true },
       { name: 'Google', description: 'Pixel devices powered by Google AI', isActive: true },
-      { name: 'Realme', description: 'Dare to leap smartphones', isActive: true },
-      { name: 'HP', description: 'HP laptops and personal computing', isActive: true },
+      { name: 'OnePlus', description: 'Never Settle flagship devices', isActive: true },
       { name: 'Dell', description: 'Dell XPS, Inspiron, and Alienware', isActive: true },
+      { name: 'HP', description: 'HP laptops and personal computing', isActive: true },
       { name: 'Lenovo', description: 'ThinkPad and IdeaPad series', isActive: true },
-      { name: 'Asus', description: 'ROG and ZenBook series', isActive: true },
-      { name: 'Acer', description: 'Predator and Swift series', isActive: true },
-      { name: 'Microsoft', description: 'Surface laptop line', isActive: true },
     ];
     await Brand.insertMany(brandsData);
-    console.log('Seeded initial brands');
+    console.log('Seeded initial brands (Apple, Samsung, Google, OnePlus, Dell, HP, Lenovo)');
+
+    // Seed Products
+    await Product.deleteMany({});
+    const created = await Product.insertMany(
+      products.map((p) => {
+        const variantImages = p.variants.flatMap((v) => v.images || []).filter(Boolean);
+        const minPrice = Math.min(...p.variants.map((v) => v.price));
+        const totalStock = p.variants.reduce((acc, v) => acc + (v.stock || 0), 0);
+
+        return {
+          ...p,
+          basePrice: minPrice,
+          stock: totalStock,
+          images: variantImages,
+          soldCount: Math.floor(Math.random() * 20),
+          isActive: true,
+        };
+      })
+    );
+    console.log(`Seeded ${created.length} multi-variant products successfully`);
 
     // Seed Admin User
     const existingAdmin = await User.findOne({ email: 'admin@ecommerce.com' });
@@ -329,6 +312,7 @@ const seed = async () => {
     }
 
     await mongoose.disconnect();
+    console.log('Seed completed successfully!');
     process.exit(0);
   } catch (err) {
     console.error('Seed error:', err.message);

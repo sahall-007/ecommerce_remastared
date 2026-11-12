@@ -9,41 +9,47 @@ import { getCategories } from '../../api/categories';
 import { getBrands } from '../../api/brands';
 import ImageCropperModal from '../../components/admin/ImageCropperModal';
 import { PageLoader } from '../../components/common/Loader';
+import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import toast from 'react-hot-toast';
 
-const schema = yup.object({
+const generalSchema = yup.object({
   name: yup.string().required('Product name is required').trim().min(2, 'Min 2 characters'),
   description: yup.string().required('Description is required').trim(),
   category: yup.string().required('Category is required'),
   brand: yup.string().required('Brand is required'),
-  basePrice: yup
-    .number()
-    .typeError('Price must be a valid number')
-    .required('Price is required')
-    .positive('Price must be greater than 0'),
-  stock: yup
-    .number()
-    .typeError('Stock must be a valid number')
-    .required('Stock is required')
-    .min(0, 'Stock cannot be negative'),
+});
+
+const createEmptyVariant = (id = Date.now()) => ({
+  id,
+  color: '',
+  storage: '',
+  price: '',
+  stock: 10,
+  photos: [], // [{ id, url, file, isExisting }]
 });
 
 export default function ProductForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
-  const fileInputRef = useRef(null);
 
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [photos, setPhotos] = useState([]); // [{ id, url, file, isExisting }]
   const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
+
+  // Multi-variant state
+  const [variants, setVariants] = useState([createEmptyVariant(1)]);
 
   // Cropper modal state
   const [cropperOpen, setCropperOpen] = useState(false);
   const [cropSourceUrl, setCropSourceUrl] = useState('');
-  const [reCroppingIndex, setReCroppingIndex] = useState(null);
+  const [targetVariantIndex, setTargetVariantIndex] = useState(null);
+  const [reCroppingPhotoIndex, setReCroppingPhotoIndex] = useState(null);
+
+  // File input refs per variant
+  const fileInputRefs = useRef({});
 
   const {
     register,
@@ -51,18 +57,16 @@ export default function ProductForm() {
     setValue,
     formState: { errors },
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: yupResolver(generalSchema),
     defaultValues: {
       name: '',
       description: '',
       category: '',
       brand: '',
-      basePrice: '',
-      stock: 10,
     },
   });
 
-  // Load Categories & Brands exclusively from database
+  // Load Categories & Brands dynamically from database
   useEffect(() => {
     Promise.all([
       getCategories().catch(() => getAdminCategories({ limit: 100 })),
@@ -74,7 +78,6 @@ export default function ProductForm() {
         const catList = catPayload?.categories || (Array.isArray(catPayload) ? catPayload : []);
         const brandList = brandPayload?.brands || (Array.isArray(brandPayload) ? brandPayload : []);
 
-        // Purely reflect dynamic categories and brands from admin
         setCategories(catList);
         setBrands(brandList);
       })
@@ -84,7 +87,7 @@ export default function ProductForm() {
       });
   }, []);
 
-  // If in Edit mode, fetch product details
+  // Fetch product in edit mode
   useEffect(() => {
     if (isEdit) {
       setLoading(true);
@@ -96,36 +99,99 @@ export default function ProductForm() {
             setValue('description', prod.description);
             setValue('category', typeof prod.category === 'object' ? prod.category?.name : prod.category);
             setValue('brand', typeof prod.brand === 'object' ? prod.brand?.name : prod.brand);
-            setValue('basePrice', prod.basePrice);
-            setValue('stock', prod.stock ?? 10);
 
-            if (prod.images && Array.isArray(prod.images)) {
-              setPhotos(
-                prod.images.map((img, idx) => ({
-                  id: `existing-${idx}`,
-                  url: img.startsWith('http') || img.startsWith('data:') ? img : `http://localhost:3000${img}`,
-                  originalUrl: img,
-                  isExisting: true,
-                }))
+            if (prod.variants && prod.variants.length > 0) {
+              setVariants(
+                prod.variants.map((v, vIdx) => {
+                  const varImages =
+                    v.images && v.images.length > 0
+                      ? v.images
+                      : vIdx === 0 && prod.images && prod.images.length > 0
+                      ? prod.images
+                      : [];
+
+                  return {
+                    id: v._id || `v-${vIdx}-${Date.now()}`,
+                    color: v.color || '',
+                    storage: v.storage || (v.name && v.name !== 'Standard' ? v.name : ''),
+                    price: v.price ?? prod.basePrice ?? '',
+                    stock: v.stock ?? 10,
+                    photos: varImages.map((img, pIdx) => ({
+                      id: `img-${vIdx}-${pIdx}-${Date.now()}`,
+                      url: getImageUrl(img),
+                      originalUrl: img,
+                      isExisting: true,
+                    })),
+                  };
+                })
               );
+            } else {
+              setVariants([
+                {
+                  id: 1,
+                  color: '',
+                  storage: 'Standard',
+                  price: prod.basePrice ?? '',
+                  stock: prod.stock ?? 10,
+                  photos: (prod.images || []).map((img, pIdx) => ({
+                    id: `img-${pIdx}`,
+                    url: getImageUrl(img),
+                    originalUrl: img,
+                    isExisting: true,
+                  })),
+                },
+              ]);
             }
           }
         })
         .catch((err) => {
-          toast.error(err.response?.data?.message || 'Failed to load product details');
+          toast.error(err.response?.data?.message || 'Failed to load product');
           navigate('/admin/products');
         })
         .finally(() => setLoading(false));
     }
   }, [id, isEdit, setValue, navigate]);
 
-  // Handle Photo selection
-  const handleFileSelect = (e) => {
+  // Variant field updates
+  const handleVariantChange = (index, field, value) => {
+    setVariants((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], [field]: value };
+      return next;
+    });
+  };
+
+  const handleAddVariant = () => {
+    setVariants((prev) => [...prev, createEmptyVariant(Date.now())]);
+    toast.success('New variant added below');
+  };
+
+  const handleRemoveVariant = (index) => {
+    if (variants.length <= 1) {
+      toast.error('Product must have at least one variant');
+      return;
+    }
+    setVariants((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  // Image upload per variant
+  const handleTriggerUpload = (vIndex) => {
+    const v = variants[vIndex];
+    if (v.photos.length >= 5) {
+      toast.error('Maximum 5 photos allowed per variant');
+      return;
+    }
+    if (fileInputRefs.current[vIndex]) {
+      fileInputRefs.current[vIndex].click();
+    }
+  };
+
+  const handleFileSelect = (e, vIndex) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (photos.length >= 5) {
-      toast.error('Maximum 5 photos allowed! Remove one to upload another.');
+    if (variants[vIndex].photos.length >= 5) {
+      toast.error('Maximum 5 photos allowed per variant');
       e.target.value = '';
       return;
     }
@@ -133,104 +199,136 @@ export default function ProductForm() {
     const reader = new FileReader();
     reader.onload = () => {
       setCropSourceUrl(reader.result);
-      setReCroppingIndex(null);
+      setTargetVariantIndex(vIndex);
+      setReCroppingPhotoIndex(null);
       setCropperOpen(true);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
   };
 
-  // Re-crop existing or new photo
-  const handleReCrop = (index) => {
-    const photo = photos[index];
+  const handleReCrop = (vIndex, photoIndex) => {
+    const photo = variants[vIndex].photos[photoIndex];
     setCropSourceUrl(photo.url);
-    setReCroppingIndex(index);
+    setTargetVariantIndex(vIndex);
+    setReCroppingPhotoIndex(photoIndex);
     setCropperOpen(true);
   };
 
-  // On Crop Applied
   const handleCropComplete = (croppedBlob, croppedDataUrl) => {
-    if (reCroppingIndex !== null) {
-      // update existing photo at index
-      setPhotos((prev) => {
-        const next = [...prev];
-        next[reCroppingIndex] = {
-          ...next[reCroppingIndex],
+    if (targetVariantIndex === null) return;
+
+    setVariants((prev) => {
+      const next = [...prev];
+      const targetVar = { ...next[targetVariantIndex] };
+      const currentPhotos = [...targetVar.photos];
+
+      if (reCroppingPhotoIndex !== null) {
+        // Edit existing photo
+        currentPhotos[reCroppingPhotoIndex] = {
+          ...currentPhotos[reCroppingPhotoIndex],
           url: croppedDataUrl,
           file: croppedBlob,
-          isExisting: false, // marked as new file
+          isExisting: false,
         };
-        return next;
-      });
-      toast.success('Crop updated');
-    } else {
-      // Add new photo
-      if (photos.length >= 5) {
-        toast.error('Maximum 5 photos allowed!');
-        return;
-      }
-      setPhotos((prev) => [
-        ...prev,
-        {
+        toast.success('Variant photo updated');
+      } else {
+        // Add new photo
+        if (currentPhotos.length >= 5) {
+          toast.error('Maximum 5 photos allowed per variant');
+          return prev;
+        }
+        currentPhotos.push({
           id: Date.now(),
           url: croppedDataUrl,
           file: croppedBlob,
           isExisting: false,
-        },
-      ]);
-      toast.success('Photo cropped and added');
-    }
+        });
+        toast.success('Variant photo cropped and added');
+      }
+
+      targetVar.photos = currentPhotos;
+      next[targetVariantIndex] = targetVar;
+      return next;
+    });
   };
 
-  const handleRemovePhoto = (index) => {
-    setPhotos((prev) => prev.filter((_, idx) => idx !== index));
+  const handleRemovePhoto = (vIndex, photoIndex) => {
+    setVariants((prev) => {
+      const next = [...prev];
+      const targetVar = { ...next[vIndex] };
+      targetVar.photos = targetVar.photos.filter((_, idx) => idx !== photoIndex);
+      next[vIndex] = targetVar;
+      return next;
+    });
   };
 
+  // Form submit
   const onSubmit = async (data) => {
-    if (photos.length > 5) {
-      toast.error('Maximum 5 photos allowed!');
+    // Validate variants
+    if (!variants.length) {
+      toast.error('At least one variant is required');
       return;
+    }
+
+    for (let i = 0; i < variants.length; i++) {
+      const v = variants[i];
+      const numPrice = Number(v.price);
+      const numStock = Number(v.stock);
+
+      if (isNaN(numPrice) || numPrice <= 0) {
+        toast.error(`Variant #${i + 1}: Please enter a valid price greater than 0`);
+        return;
+      }
+      if (isNaN(numStock) || numStock < 0) {
+        toast.error(`Variant #${i + 1}: Please enter a valid stock quantity`);
+        return;
+      }
+      if (!v.color?.trim() && !v.storage?.trim()) {
+        toast.error(`Variant #${i + 1}: Please specify Color or Storage`);
+        return;
+      }
+      if (v.photos.length > 5) {
+        toast.error(`Variant #${i + 1}: Cannot exceed 5 photos`);
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
-      const formData = new FormData();
-      formData.append('name', data.name);
-      formData.append('description', data.description);
-      formData.append('category', data.category);
-      formData.append('brand', data.brand);
-      formData.append('basePrice', Number(data.basePrice));
-      formData.append('stock', Number(data.stock));
-
-      // Append default variant matching basePrice & stock
-      const variants = [
-        {
-          name: 'Standard',
-          price: Number(data.basePrice),
-          stock: Number(data.stock),
-        },
-      ];
-      formData.append('variants', JSON.stringify(variants));
-
-      // Existing images to retain
-      const existingImages = photos
-        .filter((p) => p.isExisting && p.originalUrl)
-        .map((p) => p.originalUrl);
-      formData.append('existingImages', JSON.stringify(existingImages));
-
-      // New cropped image files
-      photos.forEach((p, idx) => {
-        if (p.file) {
-          formData.append('images', p.file, `product-photo-${idx}.jpg`);
-        }
+      const formattedVariants = variants.map((v) => {
+        const label = [v.color?.trim(), v.storage?.trim()].filter(Boolean).join(' - ') || 'Standard';
+        return {
+          name: label,
+          color: v.color?.trim() || '',
+          storage: v.storage?.trim() || '',
+          price: Number(v.price),
+          stock: Number(v.stock),
+          images: v.photos.map((p) => p.url),
+        };
       });
 
+      const allImages = formattedVariants.flatMap((v) => v.images).filter(Boolean);
+      const minPrice = Math.min(...formattedVariants.map((v) => v.price));
+      const totalStock = formattedVariants.reduce((sum, v) => sum + v.stock, 0);
+
+      const payload = {
+        name: data.name.trim(),
+        description: data.description.trim(),
+        category: data.category,
+        brand: data.brand,
+        variants: formattedVariants,
+        basePrice: minPrice,
+        stock: totalStock,
+        images: allImages,
+      };
+
       if (isEdit) {
-        await updateAdminProduct(id, formData);
-        toast.success('Product updated successfully');
+        await updateAdminProduct(id, payload);
+        toast.success('Product and variants updated successfully');
       } else {
-        await createAdminProduct(formData);
-        toast.success('Product created successfully');
+        await createAdminProduct(payload);
+        toast.success('Product created with variants successfully');
       }
 
       navigate('/admin/products');
@@ -244,7 +342,7 @@ export default function ProductForm() {
   if (loading) return <PageLoader />;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 pb-12">
       <div className="flex items-center justify-between">
         <div>
           <button
@@ -254,23 +352,27 @@ export default function ProductForm() {
             ← Back to products catalog
           </button>
           <h1 className="text-2xl font-bold text-gray-900">
-            {isEdit ? 'Edit Product' : 'Add New Product'}
+            {isEdit ? 'Edit Product & Variants' : 'Add New Product'}
           </h1>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Set general details once, then add one or multiple variants with colors, specs, stocks, and photos.
+          </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Main Details Card */}
+        {/* ─── 1. General Information ────────────────────────────────────────── */}
         <div className="card p-6 space-y-4">
-          <h2 className="text-base font-semibold text-gray-900 border-b border-gray-100 pb-3">
-            General Information
-          </h2>
+          <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-gray-900">1. General Information</h2>
+            <span className="text-xs text-gray-400">Shared across all variants</span>
+          </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
             <input
               type="text"
-              placeholder="e.g. iPhone 15 Pro, Dell XPS 15"
+              placeholder="e.g. iPhone 15 Pro, Samsung Galaxy S24, Dell XPS 15"
               {...register('name')}
               className="input-field"
             />
@@ -281,7 +383,7 @@ export default function ProductForm() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
             <textarea
               rows={4}
-              placeholder="Provide a detailed product description, technical specifications, and key highlights..."
+              placeholder="Provide an overview of features, key specifications, camera setup, display details, warranty..."
               {...register('description')}
               className="input-field resize-none"
             />
@@ -357,136 +459,217 @@ export default function ProductForm() {
               )}
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Base Price (₹)</label>
-              <input
-                type="number"
-                placeholder="e.g. 79999"
-                {...register('basePrice')}
-                className="input-field"
-              />
-              {errors.basePrice && (
-                <p className="text-xs text-red-500 mt-1">{errors.basePrice.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Stock Quantity</label>
-              <input
-                type="number"
-                placeholder="e.g. 25"
-                {...register('stock')}
-                className="input-field"
-              />
-              {errors.stock && (
-                <p className="text-xs text-red-500 mt-1">{errors.stock.message}</p>
-              )}
-            </div>
-          </div>
         </div>
 
-        {/* Photos Management Card */}
-        <div className="card p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+        {/* ─── 2. Product Variants ───────────────────────────────────────────── */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">
-                Product Photos ({photos.length}/5)
-              </h2>
+              <h2 className="text-base font-bold text-gray-900">2. Product Variants ({variants.length})</h2>
               <p className="text-xs text-gray-500">
-                Enforced max 5 photos. Upload and crop images to 1:1 square or custom ratio.
+                Each variant can have its own Color, Storage, Price, Stock, and Photos (up to 5).
               </p>
             </div>
-            {photos.length < 5 && (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="btn-primary text-xs py-1.5 px-3"
-              >
-                + Upload Photo
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleAddVariant}
+              className="btn-primary text-xs py-2 px-3.5 flex items-center space-x-1.5 shadow-xs"
+            >
+              <span>+</span>
+              <span>Add Another Variant</span>
+            </button>
           </div>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-
-          {photos.length === 0 ? (
+          {variants.map((v, vIndex) => (
             <div
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-400 transition-colors"
+              key={v.id || vIndex}
+              className="card p-6 border-2 border-gray-100 hover:border-blue-200 transition-colors space-y-4"
             >
-              <div className="w-12 h-12 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div className="flex items-center space-x-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
+                    {vIndex + 1}
+                  </span>
+                  <h3 className="font-semibold text-gray-900 text-sm">
+                    Variant #{vIndex + 1}{' '}
+                    {v.color || v.storage ? (
+                      <span className="text-gray-500 font-normal">
+                        ({[v.color, v.storage].filter(Boolean).join(' / ')})
+                      </span>
+                    ) : null}
+                  </h3>
+                </div>
+
+                {variants.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveVariant(vIndex)}
+                    className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors font-medium"
+                  >
+                    🗑️ Remove Variant
+                  </button>
+                )}
               </div>
-              <p className="text-sm font-medium text-gray-700">Click to upload product photo</p>
-              <p className="text-xs text-gray-400 mt-1">PNG, JPG, WEBP up to 5MB. Crop dialog will open.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-              {photos.map((photo, idx) => (
-                <div
-                  key={photo.id || idx}
-                  className="relative group rounded-xl overflow-hidden border border-gray-200 bg-gray-50 aspect-square flex flex-col items-center justify-center"
-                >
-                  <img
-                    src={photo.url}
-                    alt={`Photo ${idx + 1}`}
-                    className="w-full h-full object-cover"
+
+              {/* Variant Specs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Color <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={v.color}
+                    onChange={(e) => handleVariantChange(vIndex, 'color', e.target.value)}
+                    placeholder="e.g. Natural Titanium, Space Black"
+                    className="input-field text-sm"
                   />
-                  {idx === 0 && (
-                    <span className="absolute top-1 left-1 badge bg-blue-600 text-white text-[10px] font-bold px-1.5 py-0.5">
-                      Main
-                    </span>
-                  )}
-                  {/* Hover Overlay with Re-crop & Delete */}
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-2 p-2">
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Storage / Spec <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={v.storage}
+                    onChange={(e) => handleVariantChange(vIndex, 'storage', e.target.value)}
+                    placeholder="e.g. 128GB, 256GB, 16GB RAM/512GB"
+                    className="input-field text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Price (₹) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={v.price}
+                    onChange={(e) => handleVariantChange(vIndex, 'price', e.target.value)}
+                    placeholder="e.g. 79999"
+                    className="input-field text-sm font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">
+                    Stock Quantity <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    value={v.stock}
+                    onChange={(e) => handleVariantChange(vIndex, 'stock', e.target.value)}
+                    placeholder="e.g. 15"
+                    className="input-field text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Variant Photos with Cropper */}
+              <div className="bg-gray-50/75 rounded-xl p-4 border border-gray-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                      Variant Photos ({v.photos.length}/5)
+                    </h4>
+                    <p className="text-[11px] text-gray-500">
+                      Upload up to 5 photos for this variant. Photos will be cropped before saving.
+                    </p>
+                  </div>
+
+                  <div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={(el) => (fileInputRefs.current[vIndex] = el)}
+                      onChange={(e) => handleFileSelect(e, vIndex)}
+                      className="hidden"
+                    />
                     <button
                       type="button"
-                      onClick={() => handleReCrop(idx)}
-                      className="p-1.5 bg-blue-600 text-white rounded-lg text-xs hover:bg-blue-700 transition-colors"
-                      title="Re-crop photo"
+                      disabled={v.photos.length >= 5}
+                      onClick={() => handleTriggerUpload(vIndex)}
+                      className="text-xs font-semibold py-1.5 px-3 rounded-lg border border-blue-600 text-blue-600 hover:bg-blue-50 bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
                     >
-                      ✂️ Crop
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePhoto(idx)}
-                      className="p-1.5 bg-red-600 text-white rounded-lg text-xs hover:bg-red-700 transition-colors"
-                      title="Delete photo"
-                    >
-                      🗑️
+                      📸 Upload & Crop Photo
                     </button>
                   </div>
                 </div>
-              ))}
+
+                {/* Photos List */}
+                {v.photos.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
+                    {v.photos.map((photo, pIdx) => (
+                      <div
+                        key={photo.id || pIdx}
+                        className="group relative rounded-lg border border-gray-200 overflow-hidden bg-white shadow-2xs"
+                      >
+                        <img
+                          src={photo.url}
+                          alt={`Variant ${vIndex + 1} photo ${pIdx + 1}`}
+                          className="w-full h-24 object-contain p-1"
+                          onError={handleImageError}
+                        />
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-1 p-1">
+                          <button
+                            type="button"
+                            onClick={() => handleReCrop(vIndex, pIdx)}
+                            className="bg-white/90 text-gray-900 rounded p-1 text-[10px] font-bold hover:bg-white shadow-xs"
+                            title="Crop again"
+                          >
+                            ✂️
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhoto(vIndex, pIdx)}
+                            className="bg-red-600 text-white rounded p-1 text-[10px] font-bold hover:bg-red-700 shadow-xs"
+                            title="Delete photo"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-4 border-2 border-dashed border-gray-200 rounded-lg bg-white/50">
+                    <p className="text-xs text-gray-400">
+                      No photos added for this variant yet. Click "Upload & Crop Photo" above.
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
+          ))}
+
+          <div className="pt-2 flex justify-center">
+            <button
+              type="button"
+              onClick={handleAddVariant}
+              className="btn-secondary text-sm py-2 px-6 flex items-center space-x-2 border-dashed border-2 border-blue-300 text-blue-700 hover:border-blue-500 hover:bg-blue-50/50"
+            >
+              <span>+</span>
+              <span>Add Another Variant</span>
+            </button>
+          </div>
         </div>
 
-        {/* Submit Actions */}
-        <div className="flex space-x-4">
+        {/* ─── Actions ───────────────────────────────────────────────────────── */}
+        <div className="flex items-center justify-end space-x-4 border-t border-gray-200 pt-6">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}
-            className="btn-secondary flex-1 py-3"
+            className="btn-secondary py-2.5 px-5 text-sm"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary flex-1 py-3 disabled:opacity-50 font-semibold"
+            className="btn-primary py-2.5 px-8 text-sm font-semibold shadow-md disabled:opacity-50"
           >
-            {submitting ? 'Saving Product...' : isEdit ? 'Update Product' : 'Create Product'}
+            {submitting ? 'Saving Product...' : isEdit ? 'Update Product & Variants' : 'Create Product'}
           </button>
         </div>
       </form>
@@ -494,7 +677,12 @@ export default function ProductForm() {
       {/* Image Cropper Modal */}
       <ImageCropperModal
         isOpen={cropperOpen}
-        onClose={() => setCropperOpen(false)}
+        onClose={() => {
+          setCropperOpen(false);
+          setCropSourceUrl('');
+          setTargetVariantIndex(null);
+          setReCroppingPhotoIndex(null);
+        }}
         imageSrc={cropSourceUrl}
         onCropComplete={handleCropComplete}
       />

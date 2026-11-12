@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import useDebounce from '../../hooks/useDebounce';
 import { searchProducts } from '../../api/products';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 
 export default function SearchBar() {
   const [query, setQuery] = useState('');
@@ -79,10 +80,10 @@ export default function SearchBar() {
               className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
             >
               <img
-                src={product.images?.[0] || 'https://via.placeholder.com/40x40'}
+                src={getImageUrl(product.images?.[0] || product.image)}
                 alt={product.name}
-                className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
-                onError={(e) => { e.target.src = 'https://via.placeholder.com/40x40'; }}
+                className="w-10 h-10 rounded-lg object-contain p-0.5 bg-gray-50 flex-shrink-0"
+                onError={handleImageError}
               />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>

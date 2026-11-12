@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import { selectIsInWishlist } from '../../store/slices/wishlistSlice';
 import { toggleWishlistItem, fetchWishlist } from '../../store/slices/wishlistSlice';
 import { addItem, fetchCart } from '../../store/slices/cartSlice';
@@ -16,7 +17,11 @@ export default function ProductCard({ product }) {
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [cartLoading, setCartLoading] = useState(false);
 
-  const imageUrl = product.images?.[0] || 'https://via.placeholder.com/300x300?text=No+Image';
+  const rawImage =
+    product.images?.[0] ||
+    product.variants?.[0]?.images?.[0] ||
+    product.variants?.find((v) => v.images && v.images.length > 0)?.images?.[0];
+  const imageUrl = getImageUrl(rawImage);
 
   const handleWishlist = async (e) => {
     e.preventDefault();
@@ -89,7 +94,7 @@ export default function ProductCard({ product }) {
           src={imageUrl}
           alt={product.name}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-          onError={(e) => { e.target.src = 'https://via.placeholder.com/300x300?text=No+Image'; }}
+          onError={handleImageError}
         />
         {/* Wishlist heart */}
         <button

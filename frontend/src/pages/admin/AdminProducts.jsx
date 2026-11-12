@@ -4,6 +4,7 @@ import { getAdminProducts, deleteAdminProduct } from '../../api/admin';
 import Pagination from '../../components/common/Pagination';
 import { PageLoader } from '../../components/common/Loader';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import toast from 'react-hot-toast';
 
 export default function AdminProducts() {
@@ -92,7 +93,8 @@ export default function AdminProducts() {
               </thead>
               <tbody className="divide-y divide-gray-100 text-sm">
                 {products.map((p) => {
-                  const thumb = p.images?.[0] || 'https://via.placeholder.com/60x60?text=No+Img';
+                  const rawThumb = p.images?.[0] || p.variants?.[0]?.images?.[0] || p.image;
+                  const thumb = getImageUrl(rawThumb);
                   const totalStock = p.stock ?? (p.variants?.reduce((sum, v) => sum + (v.stock || 0), 0) ?? 0);
                   const isDeleting = deletingId === p._id;
 
@@ -100,10 +102,10 @@ export default function AdminProducts() {
                     <tr key={p._id} className="hover:bg-gray-50/50 transition-colors">
                       <td className="py-3 px-6">
                         <img
-                          src={thumb.startsWith('http') || thumb.startsWith('data:') ? thumb : `http://localhost:3000${thumb}`}
+                          src={thumb}
                           alt={p.name}
-                          className="w-12 h-12 object-cover rounded-lg border border-gray-200"
-                          onError={(e) => { e.target.src = 'https://via.placeholder.com/60x60?text=No+Img'; }}
+                          className="w-12 h-12 object-contain p-0.5 rounded-lg border border-gray-200 bg-white"
+                          onError={handleImageError}
                         />
                       </td>
                       <td className="py-3.5 px-6 font-medium text-gray-900 max-w-xs truncate">

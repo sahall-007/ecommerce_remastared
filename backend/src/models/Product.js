@@ -2,8 +2,11 @@ const mongoose = require('mongoose');
 
 const variantSchema = new mongoose.Schema({
   name: { type: String },
-  price: { type: Number },
-  stock: { type: Number },
+  color: { type: String },
+  storage: { type: String },
+  price: { type: Number, required: true },
+  stock: { type: Number, default: 0 },
+  images: [{ type: String }],
   sku: { type: String },
 });
 

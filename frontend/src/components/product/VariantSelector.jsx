@@ -1,25 +1,62 @@
+import { formatPrice } from '../../utils/formatPrice';
+
 export default function VariantSelector({ variants, selected, onSelect }) {
   if (!variants || variants.length === 0) return null;
 
   return (
-    <div>
-      <h3 className="text-sm font-medium text-gray-700 mb-2">Select Variant</h3>
-      <div className="flex flex-wrap gap-2">
-        {variants.map((variant, idx) => (
-          <button
-            key={idx}
-            onClick={() => onSelect(variant)}
-            className={`px-3 py-1.5 rounded-lg border text-sm font-medium transition-all duration-200 ${
-              selected?.name === variant.name
-                ? 'bg-blue-500 border-blue-500 text-white shadow-sm'
-                : 'border-gray-300 text-gray-700 hover:border-blue-400 hover:text-blue-600'
-            } ${variant.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-            disabled={variant.stock === 0}
-          >
-            {variant.name}
-            {variant.stock === 0 && <span className="ml-1 text-xs">(OOS)</span>}
-          </button>
-        ))}
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-900">Select Variant / Specs</h3>
+        {selected && (
+          <span className="text-xs text-blue-600 font-medium">
+            {[selected.color, selected.storage].filter(Boolean).join(' • ') || selected.name}
+          </span>
+        )}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {variants.map((variant, idx) => {
+          const isSelected =
+            selected?._id && variant._id
+              ? selected._id === variant._id
+              : selected?.name === variant.name || selected === variant;
+          const label =
+            [variant.color, variant.storage].filter(Boolean).join(' - ') ||
+            variant.name ||
+            `Option ${idx + 1}`;
+
+          return (
+            <button
+              key={variant._id || idx}
+              type="button"
+              onClick={() => onSelect(variant)}
+              disabled={variant.stock === 0}
+              className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all duration-200 ${
+                isSelected
+                  ? 'border-blue-500 bg-blue-50/50 ring-2 ring-blue-500/20 shadow-xs'
+                  : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50/60 bg-white'
+              } ${variant.stock === 0 ? 'opacity-50 cursor-not-allowed bg-gray-50' : ''}`}
+            >
+              <div>
+                <p className="text-sm font-semibold text-gray-900">{label}</p>
+                {variant.color && variant.storage && (
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Color: {variant.color} | Storage: {variant.storage}
+                  </p>
+                )}
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-bold text-gray-900">{formatPrice(variant.price)}</p>
+                <span
+                  className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+                    variant.stock > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                  }`}
+                >
+                  {variant.stock > 0 ? `${variant.stock} left` : 'Out of Stock'}
+                </span>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

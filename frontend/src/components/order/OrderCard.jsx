@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from '../../utils/formatDate';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 
 const STATUS_COLORS = {
   placed: 'bg-blue-100 text-blue-800',
@@ -29,10 +30,10 @@ export default function OrderCard({ order }) {
           {images.map((img, idx) => (
             <img
               key={idx}
-              src={img}
+              src={getImageUrl(img)}
               alt=""
-              className="w-12 h-12 rounded-lg object-cover border-2 border-white"
-              onError={(e) => { e.target.src = 'https://via.placeholder.com/48x48'; }}
+              className="w-12 h-12 rounded-lg object-contain p-0.5 bg-white border-2 border-white shadow-xs"
+              onError={handleImageError}
             />
           ))}
           {extra > 0 && (

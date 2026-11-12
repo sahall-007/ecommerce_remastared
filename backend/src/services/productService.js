@@ -101,30 +101,24 @@ const getAdminProducts = async ({ category, brand, search, page = 1, limit = 10 
 
 const createProduct = async (data) => {
   if (data.variants && data.variants.length > 0) {
-    if (!data.basePrice) data.basePrice = data.variants[0].price;
-    if (data.stock === undefined || data.stock === null) {
-      data.stock = data.variants.reduce((acc, v) => acc + (Number(v.stock) || 0), 0);
+    data.basePrice = Math.min(...data.variants.map((v) => Number(v.price) || 0));
+    data.stock = data.variants.reduce((acc, v) => acc + (Number(v.stock) || 0), 0);
+    const variantImages = data.variants.flatMap((v) => v.images || []).filter(Boolean);
+    if (!data.images || data.images.length === 0) {
+      data.images = variantImages;
     }
-  }
-  if (data.images && data.images.length > 5) {
-    const err = new Error(errorMessages.MAX_IMAGES_EXCEEDED);
-    err.statusCode = 400;
-    throw err;
   }
   return productRepo.createProduct(data);
 };
 
 const updateProduct = async (id, data) => {
-  if (data.variants && data.variants.length > 0 && !data.basePrice) {
-    data.basePrice = data.variants[0].price;
-  }
-  if (data.variants && data.variants.length > 0 && (data.stock === undefined || data.stock === null)) {
+  if (data.variants && data.variants.length > 0) {
+    data.basePrice = Math.min(...data.variants.map((v) => Number(v.price) || 0));
     data.stock = data.variants.reduce((acc, v) => acc + (Number(v.stock) || 0), 0);
-  }
-  if (data.images && data.images.length > 5) {
-    const err = new Error(errorMessages.MAX_IMAGES_EXCEEDED);
-    err.statusCode = 400;
-    throw err;
+    const variantImages = data.variants.flatMap((v) => v.images || []).filter(Boolean);
+    if (!data.images || data.images.length === 0) {
+      data.images = variantImages;
+    }
   }
   const product = await productRepo.updateProduct(id, data);
   if (!product) {

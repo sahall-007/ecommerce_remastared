@@ -3,13 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { removeWishlistItem, moveToCartThunk } from '../../store/slices/wishlistSlice';
 import { fetchCart } from '../../store/slices/cartSlice';
 import { formatPrice } from '../../utils/formatPrice';
+import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import toast from 'react-hot-toast';
 
 export default function WishlistItem({ item }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const product = item.product;
-  const imageUrl = product?.images?.[0] || 'https://via.placeholder.com/80x80?text=N/A';
+  const rawImage =
+    product?.images?.[0] ||
+    product?.variants?.[0]?.images?.[0];
+  const imageUrl = getImageUrl(rawImage);
 
   const handleRemove = async () => {
     try {
@@ -42,8 +46,8 @@ export default function WishlistItem({ item }) {
         <img
           src={imageUrl}
           alt={product.name}
-          className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
-          onError={(e) => { e.target.src = 'https://via.placeholder.com/200x160'; }}
+          className="w-full h-40 object-contain p-2 bg-gray-50 group-hover:scale-105 transition-transform duration-300"
+          onError={handleImageError}
         />
       </div>
       <div className="p-4">
