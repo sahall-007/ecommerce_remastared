@@ -3,7 +3,7 @@ const Wishlist = require('../models/Wishlist');
 const findByUser = (userId) =>
   Wishlist.findOne({ user: userId }).populate(
     'items.product',
-    'name images basePrice category brand'
+    'name images basePrice category brand variants isActive stock'
   );
 
 const findByUserRaw = (userId) => Wishlist.findOne({ user: userId });

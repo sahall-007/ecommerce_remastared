@@ -62,7 +62,9 @@ orderSchema.pre('save', function (next) {
       .padStart(4, '0');
     this.orderNumber = `ORD-${Date.now()}-${random}`;
   }
-  next();
+  if (typeof next === 'function') {
+    next();
+  }
 });
 
 module.exports = mongoose.model('Order', orderSchema);

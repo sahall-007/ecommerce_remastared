@@ -72,17 +72,21 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
         {brands.length > 0 && (
           <div className="mb-5">
             <h3 className="text-sm font-medium text-gray-700 mb-2">Brand</h3>
-            {brands.map((brand) => (
-              <label key={brand} className="flex items-center space-x-2 py-1 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={(filters.brands || []).includes(brand)}
-                  onChange={() => handleBrand(brand)}
-                  className="w-4 h-4 text-blue-500 rounded"
-                />
-                <span className="text-sm text-gray-600">{brand}</span>
-              </label>
-            ))}
+            {brands.map((b, idx) => {
+              const brand = typeof b === 'object' && b ? b.name : b;
+              if (!brand) return null;
+              return (
+                <label key={brand || idx} className="flex items-center space-x-2 py-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={(filters.brands || []).includes(brand)}
+                    onChange={() => handleBrand(brand)}
+                    className="w-4 h-4 text-blue-500 rounded"
+                  />
+                  <span className="text-sm text-gray-600">{brand}</span>
+                </label>
+              );
+            })}
           </div>
         )}
 

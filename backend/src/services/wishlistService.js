@@ -44,7 +44,7 @@ const clearWishlist = async (userId) => {
 
 const moveToCart = async (userId, { productId }) => {
   const product = await productRepo.findById(productId);
-  if (!product || !product.isActive) {
+  if (!product || product.isActive === false) {
     const err = new Error(errorMessages.PRODUCT_NOT_FOUND);
     err.statusCode = 404;
     throw err;
@@ -61,9 +61,9 @@ const moveToCart = async (userId, { productId }) => {
   let cart = await cartRepo.findByUserRaw(userId);
   if (!cart) cart = await cartRepo.upsertCart(userId);
 
-  const defaultVariant = product.variants && product.variants[0];
-  const variantName = defaultVariant ? defaultVariant.name : null;
-  const variantPrice = defaultVariant ? defaultVariant.price : product.basePrice;
+  const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null;
+  const variantName = defaultVariant ? defaultVariant.name : 'Standard';
+  const variantPrice = defaultVariant ? defaultVariant.price : (product.basePrice || 0);
 
   const existing = cart.items.find(
     (i) => i.product.toString() === productId && i.variantName === variantName
@@ -79,17 +79,20 @@ const moveToCart = async (userId, { productId }) => {
 
 const moveAllToCart = async (userId) => {
   const wishlist = await wishlistRepo.findByUser(userId);
-  if (!wishlist || wishlist.items.length === 0) return { moved: 0 };
+  if (!wishlist || !wishlist.items || wishlist.items.length === 0) return { moved: 0 };
 
   let cart = await cartRepo.findByUserRaw(userId);
   if (!cart) cart = await cartRepo.upsertCart(userId);
 
+  let moved = 0;
   for (const item of wishlist.items) {
     const product = item.product;
-    if (!product || !product.isActive) continue;
-    const defaultVariant = product.variants && product.variants[0];
-    const variantName = defaultVariant ? defaultVariant.name : null;
-    const variantPrice = defaultVariant ? defaultVariant.price : product.basePrice;
+    if (!product || product.isActive === false) continue;
+
+    const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null;
+    const variantName = defaultVariant ? defaultVariant.name : 'Standard';
+    const variantPrice = defaultVariant ? defaultVariant.price : (product.basePrice || 0);
+
     const existing = cart.items.find(
       (i) => i.product.toString() === product._id.toString() && i.variantName === variantName
     );
@@ -98,10 +101,10 @@ const moveAllToCart = async (userId) => {
     } else {
       cart.items.push({ product: product._id, variantName, variantPrice, quantity: 1 });
     }
+    moved += 1;
   }
 
   await cartRepo.save(cart);
-  const moved = wishlist.items.length;
   await wishlistRepo.clearWishlist(userId);
   return { moved };
 };

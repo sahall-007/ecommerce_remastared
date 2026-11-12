@@ -181,11 +181,10 @@ export default function ImageCropperModal({
                     }));
                   }
                 }}
-                className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
-                  aspectMode === mode.id
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
-                }`}
+                className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${aspectMode === mode.id
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
+                  }`}
               >
                 {mode.label}
               </button>
@@ -239,12 +238,7 @@ export default function ImageCropperModal({
               onMouseDown={(e) => startDrag('move', e)}
               className="absolute border-2 border-blue-400 bg-transparent cursor-move group select-none transition-shadow"
             >
-              {/* Center Move Tag */}
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span className="bg-blue-600/80 text-white text-[10px] px-2 py-0.5 rounded-full font-mono shadow-xs backdrop-blur-xs">
-                  Drag to move • Drag edges to stretch
-                </span>
-              </div>
+
 
               {/* Edge Hit Areas & Handles (for stretching length & breadth) */}
               {/* TOP EDGE */}
@@ -302,12 +296,6 @@ export default function ImageCropperModal({
               />
             </div>
           </div>
-        </div>
-
-        <div className="flex items-center justify-between text-xs text-gray-500 px-1">
-          <p>
-            💡 Drag any <strong>edge</strong> or <strong>corner handle</strong> to stretch length and breadth freely. Drag the <strong>center</strong> to reposition.
-          </p>
         </div>
 
         {/* Modal Actions */}

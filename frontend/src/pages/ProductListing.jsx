@@ -24,7 +24,8 @@ export default function ProductListing() {
       .then((res) => {
         const payload = res?.data?.data || res?.data;
         const list = payload?.categories || (Array.isArray(payload) ? payload : []);
-        setAllCategories(list);
+        const names = list.map((c) => (typeof c === 'object' && c ? c.name : c)).filter(Boolean);
+        setAllCategories(names);
       })
       .catch(() => {});
 
@@ -32,7 +33,8 @@ export default function ProductListing() {
       .then((res) => {
         const payload = res?.data?.data || res?.data;
         const list = payload?.brands || (Array.isArray(payload) ? payload : []);
-        setAllBrands(list);
+        const names = list.map((b) => (typeof b === 'object' && b ? b.name : b)).filter(Boolean);
+        setAllBrands(names);
       })
       .catch(() => {});
   }, []);
@@ -63,8 +65,13 @@ export default function ProductListing() {
         setProducts(list);
         setTotalPages(data?.pagination?.totalPages || data?.totalPages || 1);
         setTotal(data?.pagination?.total || data?.total || list.length);
-        const brandsInResult = [...new Set(list.map((p) => p.brand).filter(Boolean))];
-        setAllBrands((prev) => [...new Set([...prev, ...brandsInResult])].sort());
+        const brandsInResult = list
+          .map((p) => (typeof p.brand === 'object' && p.brand ? p.brand.name : p.brand))
+          .filter(Boolean);
+        setAllBrands((prev) => {
+          const prevNames = prev.map((b) => (typeof b === 'object' && b ? b.name : b)).filter(Boolean);
+          return [...new Set([...prevNames, ...brandsInResult])].sort();
+        });
       })
       .catch((err) => setError(err.response?.data?.message || 'Failed to load products'))
       .finally(() => setLoading(false));
