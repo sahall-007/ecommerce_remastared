@@ -1,0 +1,27 @@
+const mongoose = require('mongoose');
+
+const variantSchema = new mongoose.Schema({
+  name: { type: String },
+  price: { type: Number },
+  stock: { type: Number },
+  sku: { type: String },
+});
+
+const productSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    description: { type: String, required: true },
+    category: { type: String, enum: ['mobile', 'laptop'], required: true },
+    brand: { type: String, required: true },
+    images: [{ type: String }],
+    variants: [variantSchema],
+    basePrice: { type: Number },
+    tags: [{ type: String }],
+    isActive: { type: Boolean, default: true },
+  },
+  { timestamps: true }
+);
+
+productSchema.index({ name: 'text', brand: 'text' });
+
+module.exports = mongoose.model('Product', productSchema);

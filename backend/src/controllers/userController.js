@@ -1,0 +1,60 @@
+const userService = require('../services/userService');
+const { sendSuccess } = require('../utils/responseHandler');
+const statusCodes = require('../constants/statusCodes');
+const messages = require('../constants/messages');
+
+const getProfile = async (req, res, next) => {
+  try {
+    const user = await userService.getProfile(req.user.userId);
+    sendSuccess(res, statusCodes.OK, messages.PROFILE_FETCHED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const updateProfile = async (req, res, next) => {
+  try {
+    const user = await userService.updateProfile(req.user.userId, req.body);
+    sendSuccess(res, statusCodes.OK, messages.PROFILE_UPDATED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const addAddress = async (req, res, next) => {
+  try {
+    const user = await userService.addAddress(req.user.userId, req.body);
+    sendSuccess(res, statusCodes.CREATED, messages.ADDRESS_ADDED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const updateAddress = async (req, res, next) => {
+  try {
+    const user = await userService.updateAddress(req.user.userId, req.params.addressId, req.body);
+    sendSuccess(res, statusCodes.OK, messages.ADDRESS_UPDATED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const deleteAddress = async (req, res, next) => {
+  try {
+    const user = await userService.deleteAddress(req.user.userId, req.params.addressId);
+    sendSuccess(res, statusCodes.OK, messages.ADDRESS_DELETED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    await userService.changePassword(req.user.userId, req.body);
+    sendSuccess(res, statusCodes.OK, messages.PASSWORD_CHANGED);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getProfile, updateProfile, addAddress, updateAddress, deleteAddress, changePassword };

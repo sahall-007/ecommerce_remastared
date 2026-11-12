@@ -1,0 +1,217 @@
+const orderRepo = require('../repositories/orderRepository');
+const cartRepo = require('../repositories/cartRepository');
+const walletRepo = require('../repositories/walletRepository');
+const userRepo = require('../repositories/userRepository');
+const errorMessages = require('../constants/errorMessages');
+const { getPagination } = require('../utils/pagination');
+
+const placeOrder = async (userId, { addressIndex, paymentMethod }) => {
+  const user = await userRepo.findById(userId);
+  if (!user) {
+    const err = new Error(errorMessages.USER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const cart = await cartRepo.findByUser(userId);
+  if (!cart || cart.items.length === 0) {
+    const err = new Error(errorMessages.CART_EMPTY);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const address = user.addresses[addressIndex];
+  if (!address) {
+    const err = new Error(errorMessages.ADDRESS_INDEX_INVALID);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let subtotal = 0;
+  const orderItems = cart.items.map((item) => {
+    const product = item.product;
+    const lineTotal = item.variantPrice * item.quantity;
+    subtotal += lineTotal;
+    return {
+      product: product._id,
+      productName: product.name,
+      variantName: item.variantName,
+      price: item.variantPrice,
+      quantity: item.quantity,
+      image: product.images && product.images[0] ? product.images[0] : '',
+    };
+  });
+
+  const deliveryCharge = 50;
+  const grandTotal = subtotal + deliveryCharge;
+
+  let paymentStatus = 'pending';
+
+  if (paymentMethod === 'wallet') {
+    if (user.wallet.balance < grandTotal) {
+      const err = new Error(errorMessages.INSUFFICIENT_WALLET);
+      err.statusCode = 400;
+      throw err;
+    }
+    user.wallet.balance -= grandTotal;
+    await user.save();
+    await walletRepo.createTransaction({
+      user: userId,
+      type: 'debit',
+      amount: grandTotal,
+      description: 'Order payment',
+    });
+    paymentStatus = 'paid';
+  }
+
+  const order = await orderRepo.createOrder({
+    user: userId,
+    items: orderItems,
+    subtotal,
+    deliveryCharge,
+    grandTotal,
+    shippingAddress: {
+      label: address.label,
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      pincode: address.pincode,
+    },
+    paymentMethod,
+    paymentStatus,
+  });
+
+  await cartRepo.clearCart(userId);
+  return order;
+};
+
+const getUserOrders = async (userId) => {
+  return orderRepo.findByUser(userId);
+};
+
+const getOrderById = async (userId, orderId) => {
+  const order = await orderRepo.findByIdAndUser(orderId, userId);
+  if (!order) {
+    const err = new Error(errorMessages.ORDER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+  return order;
+};
+
+const cancelOrder = async (userId, orderId, { reason }) => {
+  const order = await orderRepo.findByIdAndUser(orderId, userId);
+  if (!order) {
+    const err = new Error(errorMessages.ORDER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+  if (!['placed', 'processing'].includes(order.orderStatus)) {
+    const err = new Error(errorMessages.ORDER_CANNOT_CANCEL);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  order.orderStatus = 'cancelled';
+  order.cancellationReason = reason;
+
+  if (order.paymentStatus === 'paid') {
+    const user = await userRepo.findById(userId);
+    user.wallet.balance += order.grandTotal;
+    await user.save();
+    await walletRepo.createTransaction({
+      user: userId,
+      type: 'credit',
+      amount: order.grandTotal,
+      description: 'Order cancellation refund',
+      orderId: order._id,
+    });
+    order.paymentStatus = 'refunded';
+  }
+
+  await orderRepo.save(order);
+  return order;
+};
+
+const requestReturn = async (userId, orderId, { reason, photos = [] }) => {
+  const order = await orderRepo.findByIdAndUser(orderId, userId);
+  if (!order) {
+    const err = new Error(errorMessages.ORDER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+  if (order.orderStatus !== 'delivered') {
+    const err = new Error(errorMessages.ORDER_CANNOT_RETURN);
+    err.statusCode = 400;
+    throw err;
+  }
+
+  order.orderStatus = 'return_requested';
+  order.returnRequest = { reason, photos, requestedAt: new Date() };
+  await orderRepo.save(order);
+  return order;
+};
+
+const getAllOrders = async (page = 1, limit = 10) => {
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const [orders, total] = await Promise.all([
+    orderRepo.findAllOrders(skip, parseInt(limit)),
+    orderRepo.countOrders(),
+  ]);
+  return { orders, pagination: getPagination(page, limit, total) };
+};
+
+const updateOrderStatus = async (orderId, { status }) => {
+  const order = await orderRepo.findById(orderId);
+  if (!order) {
+    const err = new Error(errorMessages.ORDER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+  order.orderStatus = status;
+  await orderRepo.save(order);
+  return order;
+};
+
+const processReturn = async (orderId, { approved, rejectionReason }) => {
+  const order = await orderRepo.findById(orderId);
+  if (!order) {
+    const err = new Error(errorMessages.ORDER_NOT_FOUND);
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (approved) {
+    order.orderStatus = 'return_approved';
+    const user = await userRepo.findById(order.user);
+    user.wallet.balance += order.grandTotal;
+    await user.save();
+    await walletRepo.createTransaction({
+      user: order.user,
+      type: 'credit',
+      amount: order.grandTotal,
+      description: 'Return approved refund',
+      orderId: order._id,
+    });
+    order.paymentStatus = 'refunded';
+  } else {
+    order.orderStatus = 'return_rejected';
+    if (order.returnRequest) {
+      order.returnRequest.rejectionReason = rejectionReason || '';
+    }
+  }
+
+  await orderRepo.save(order);
+  return order;
+};
+
+module.exports = {
+  placeOrder,
+  getUserOrders,
+  getOrderById,
+  cancelOrder,
+  requestReturn,
+  getAllOrders,
+  updateOrderStatus,
+  processReturn,
+};
