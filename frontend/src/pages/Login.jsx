@@ -3,8 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import LoginForm from '../components/auth/LoginForm';
-import { guestLogin } from '../api/auth';
-import { setCredentials } from '../store/slices/authSlice';
+import { setGuest } from '../store/slices/authSlice';
 import useAuth from '../hooks/useAuth';
 
 export default function Login() {
@@ -22,16 +21,10 @@ export default function Login() {
     }
   }, [isAuthenticated, user, navigate]);
 
-  const handleGuestLogin = async () => {
-    try {
-      const res = await guestLogin();
-      const { accessToken, user } = res.data.data;
-      dispatch(setCredentials({ token: accessToken, user: { ...user, isGuest: true } }));
-      toast.success('Browsing as Guest');
-      navigate('/');
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Guest login failed');
-    }
+  const handleGuestLogin = () => {
+    dispatch(setGuest());
+    toast.success('Browsing as Guest');
+    navigate('/');
   };
 
   return (

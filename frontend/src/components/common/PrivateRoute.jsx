@@ -9,12 +9,12 @@ export default function PrivateRoute({ children }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const isGuest = useSelector(selectIsGuest);
 
-  if (!token) {
+  if (isGuest || user?.isGuest) {
+    toast.error('Please login to access this feature');
     return <Navigate to="/login" replace />;
   }
 
-  if (isGuest || user?.isGuest) {
-    toast.error('Please login to access this feature');
+  if (!token || !isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 

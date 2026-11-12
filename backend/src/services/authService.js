@@ -49,9 +49,7 @@ const login = async ({ email, password }) => {
 };
 
 const createGuest = async () => {
-  const user = await userRepo.createUser({ name: 'Guest', role: 'guest', isGuest: true });
-  const accessToken = generateGuestToken({ userId: user._id, role: 'guest' });
-  return { accessToken, user: { id: user._id, name: user.name, role: user.role } };
+  return { user: { name: 'Guest', role: 'guest', isGuest: true } };
 };
 
 const refresh = async (token) => {

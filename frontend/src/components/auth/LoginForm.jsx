@@ -26,7 +26,14 @@ export default function LoginForm({ onGuestLogin }) {
     setLoading(true);
     try {
       const res = await login(data);
-      const { accessToken, user } = res.data.data;
+      const payload = res.data?.data || res.data;
+      const accessToken = payload?.accessToken || res.data?.accessToken;
+      const user = payload?.user || res.data?.user;
+
+      if (!accessToken || !user) {
+        throw new Error(res.data?.message || 'Invalid response from server');
+      }
+
       dispatch(setCredentials({ token: accessToken, user }));
       await Promise.all([dispatch(fetchCart()), dispatch(fetchWishlist())]);
       toast.success(`Welcome back, ${user.name}!`);
@@ -36,7 +43,7 @@ export default function LoginForm({ onGuestLogin }) {
         navigate('/');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Login failed');
+      toast.error(err.response?.data?.message || err.message || 'Login failed');
     } finally {
       setLoading(false);
     }

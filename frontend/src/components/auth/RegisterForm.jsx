@@ -44,13 +44,20 @@ export default function RegisterForm() {
         email: data.email,
         password: data.password,
       });
-      const { accessToken, user } = res.data.data;
+      const payload = res.data?.data || res.data;
+      const accessToken = payload?.accessToken || res.data?.accessToken;
+      const user = payload?.user || res.data?.user;
+
+      if (!accessToken || !user) {
+        throw new Error(res.data?.message || 'Invalid response from server');
+      }
+
       dispatch(setCredentials({ token: accessToken, user }));
       await Promise.all([dispatch(fetchCart()), dispatch(fetchWishlist())]);
       toast.success(`Welcome to ShopNow, ${user.name}!`);
       navigate('/');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Registration failed');
+      toast.error(err.response?.data?.message || err.message || 'Registration failed');
     } finally {
       setLoading(false);
     }

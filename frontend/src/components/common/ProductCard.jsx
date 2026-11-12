@@ -22,7 +22,7 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated || isGuest) {
-      toast.error('Login to add to wishlist');
+      toast.error('Please login to access this feature');
       return;
     }
     setHeartAnimating(true);
@@ -56,7 +56,7 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated || isGuest) {
-      toast.error('Login to add to cart');
+      toast.error('Please login to access this feature');
       return;
     }
     setCartLoading(true);

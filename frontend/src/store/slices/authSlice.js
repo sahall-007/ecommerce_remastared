@@ -9,13 +9,15 @@ const userFromStorage = (() => {
   }
 })();
 
+const isGuestFromStorage = userFromStorage?.isGuest === true;
+
 const authSlice = createSlice({
   name: 'auth',
   initialState: {
     user: userFromStorage || null,
-    token: tokenFromStorage || null,
-    isAuthenticated: !!tokenFromStorage && !userFromStorage?.isGuest,
-    isGuest: userFromStorage?.isGuest || false,
+    token: isGuestFromStorage ? null : (tokenFromStorage || null),
+    isAuthenticated: !!tokenFromStorage && !isGuestFromStorage,
+    isGuest: isGuestFromStorage,
   },
   reducers: {
     setCredentials: (state, action) => {
@@ -24,8 +26,20 @@ const authSlice = createSlice({
       state.token = token;
       state.isAuthenticated = !user?.isGuest;
       state.isGuest = user?.isGuest || false;
-      localStorage.setItem('token', token);
+      if (token) {
+        localStorage.setItem('token', token);
+      } else {
+        localStorage.removeItem('token');
+      }
       localStorage.setItem('user', JSON.stringify(user));
+    },
+    setGuest: (state) => {
+      state.user = { name: 'Guest', role: 'guest', isGuest: true };
+      state.token = null;
+      state.isAuthenticated = false;
+      state.isGuest = true;
+      localStorage.removeItem('token');
+      localStorage.setItem('user', JSON.stringify(state.user));
     },
     logout: (state) => {
       state.user = null;
@@ -42,7 +56,7 @@ const authSlice = createSlice({
   },
 });
 
-export const { setCredentials, logout, updateUser } = authSlice.actions;
+export const { setCredentials, setGuest, logout, updateUser } = authSlice.actions;
 export default authSlice.reducer;
 
 export const selectCurrentUser = (state) => state.auth.user;
