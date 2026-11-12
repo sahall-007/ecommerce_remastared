@@ -1,0 +1,78 @@
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { removeWishlistItem, moveToCartThunk } from '../../store/slices/wishlistSlice';
+import { fetchCart } from '../../store/slices/cartSlice';
+import { formatPrice } from '../../utils/formatPrice';
+import toast from 'react-hot-toast';
+
+export default function WishlistItem({ item }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const product = item.product;
+  const imageUrl = product?.images?.[0] || 'https://via.placeholder.com/80x80?text=N/A';
+
+  const handleRemove = async () => {
+    try {
+      await dispatch(removeWishlistItem(product._id)).unwrap();
+      toast.success('Removed from wishlist');
+    } catch (err) {
+      toast.error(err || 'Failed to remove');
+    }
+  };
+
+  const handleMoveToCart = async () => {
+    try {
+      await dispatch(moveToCartThunk(product._id)).unwrap();
+      await dispatch(fetchCart());
+      toast.success('Moved to cart!');
+      navigate('/cart');
+    } catch (err) {
+      toast.error(err || 'Failed to move to cart');
+    }
+  };
+
+  if (!product) return null;
+
+  return (
+    <div className="card overflow-hidden group">
+      <div
+        onClick={() => navigate(`/products/${product._id}`)}
+        className="cursor-pointer"
+      >
+        <img
+          src={imageUrl}
+          alt={product.name}
+          className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300"
+          onError={(e) => { e.target.src = 'https://via.placeholder.com/200x160'; }}
+        />
+      </div>
+      <div className="p-4">
+        <p className="text-xs text-blue-500 font-medium">{product.brand}</p>
+        <h3
+          onClick={() => navigate(`/products/${product._id}`)}
+          className="text-sm font-semibold text-gray-900 mt-1 line-clamp-2 cursor-pointer hover:text-blue-600"
+        >
+          {product.name}
+        </h3>
+        <p className="text-base font-bold text-gray-900 mt-2">{formatPrice(product.basePrice)}</p>
+        <div className="flex space-x-2 mt-3">
+          <button
+            onClick={handleMoveToCart}
+            className="flex-1 btn-primary text-xs py-1.5"
+          >
+            Move to Cart
+          </button>
+          <button
+            onClick={handleRemove}
+            className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+            title="Remove"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
