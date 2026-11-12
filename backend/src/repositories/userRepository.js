@@ -6,4 +6,21 @@ const findByIdWithPassword = (id) => User.findById(id).select('+password');
 const createUser = (data) => User.create(data);
 const updateUser = (id, data) => User.findByIdAndUpdate(id, data, { new: true });
 
-module.exports = { findByEmail, findById, findByIdWithPassword, createUser, updateUser };
+const findAllUsers = (filter = {}, skip = 0, limit = 10) =>
+  User.find(filter)
+    .select('name email role isBlocked isGuest createdAt')
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+const countUsers = (filter = {}) => User.countDocuments(filter);
+
+module.exports = {
+  findByEmail,
+  findById,
+  findByIdWithPassword,
+  createUser,
+  updateUser,
+  findAllUsers,
+  countUsers,
+};

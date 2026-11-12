@@ -19,6 +19,8 @@ const createProduct = (data) => Product.create(data);
 
 const updateProduct = (id, data) => Product.findByIdAndUpdate(id, data, { new: true });
 
+const deleteProduct = (id) => Product.findByIdAndDelete(id);
+
 module.exports = {
   findAll,
   countAll,
@@ -27,4 +29,5 @@ module.exports = {
   findRecommended,
   createProduct,
   updateProduct,
+  deleteProduct,
 };

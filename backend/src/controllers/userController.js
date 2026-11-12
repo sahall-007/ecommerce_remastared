@@ -57,4 +57,32 @@ const changePassword = async (req, res, next) => {
   }
 };
 
-module.exports = { getProfile, updateProfile, addAddress, updateAddress, deleteAddress, changePassword };
+const getAdminUsers = async (req, res, next) => {
+  try {
+    const { page, limit, search } = req.query;
+    const result = await userService.getAdminUsers(page, limit, search);
+    sendSuccess(res, statusCodes.OK, messages.USERS_FETCHED, result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const blockUser = async (req, res, next) => {
+  try {
+    const user = await userService.updateUserBlockStatus(req.params.id, req.body.isBlocked);
+    sendSuccess(res, statusCodes.OK, messages.USER_STATUS_UPDATED, { user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = {
+  getProfile,
+  updateProfile,
+  addAddress,
+  updateAddress,
+  deleteAddress,
+  changePassword,
+  getAdminUsers,
+  blockUser,
+};

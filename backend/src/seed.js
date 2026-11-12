@@ -1,6 +1,10 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const Product = require('./models/Product');
+const Category = require('./models/Category');
+const Brand = require('./models/Brand');
+const User = require('./models/User');
 
 const products = [
   // ─── Mobiles ───────────────────────────────────────────────────────────────
@@ -276,11 +280,54 @@ const seed = async () => {
       products.map((p) => ({
         ...p,
         basePrice: p.variants[0].price,
+        stock: p.variants.reduce((acc, v) => acc + (v.stock || 0), 0),
+        soldCount: Math.floor(Math.random() * 20),
         isActive: true,
       }))
     );
-
     console.log(`Seeded ${created.length} products successfully`);
+
+    // Seed Categories
+    await Category.deleteMany({});
+    const categoriesData = [
+      { name: 'Mobile', description: 'Smartphones and accessories', isActive: true },
+      { name: 'Laptop', description: 'Laptops, notebooks, and ultrabooks', isActive: true },
+    ];
+    await Category.insertMany(categoriesData);
+    console.log('Seeded initial categories');
+
+    // Seed Brands
+    await Brand.deleteMany({});
+    const brandsData = [
+      { name: 'Apple', description: 'Apple Inc. devices and ecosystem', isActive: true },
+      { name: 'Samsung', description: 'Samsung electronics and Galaxy devices', isActive: true },
+      { name: 'OnePlus', description: 'Never Settle flagship devices', isActive: true },
+      { name: 'Xiaomi', description: 'Smart innovations for everyone', isActive: true },
+      { name: 'Google', description: 'Pixel devices powered by Google AI', isActive: true },
+      { name: 'Realme', description: 'Dare to leap smartphones', isActive: true },
+      { name: 'HP', description: 'HP laptops and personal computing', isActive: true },
+      { name: 'Dell', description: 'Dell XPS, Inspiron, and Alienware', isActive: true },
+      { name: 'Lenovo', description: 'ThinkPad and IdeaPad series', isActive: true },
+      { name: 'Asus', description: 'ROG and ZenBook series', isActive: true },
+      { name: 'Acer', description: 'Predator and Swift series', isActive: true },
+      { name: 'Microsoft', description: 'Surface laptop line', isActive: true },
+    ];
+    await Brand.insertMany(brandsData);
+    console.log('Seeded initial brands');
+
+    // Seed Admin User
+    const existingAdmin = await User.findOne({ email: 'admin@ecommerce.com' });
+    if (!existingAdmin) {
+      const hashed = await bcrypt.hash('admin123', 10);
+      await User.create({
+        name: 'Super Admin',
+        email: 'admin@ecommerce.com',
+        password: hashed,
+        role: 'admin',
+      });
+      console.log('Seeded default admin (admin@ecommerce.com / admin123)');
+    }
+
     await mongoose.disconnect();
     process.exit(0);
   } catch (err) {

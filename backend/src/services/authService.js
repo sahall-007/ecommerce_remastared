@@ -28,6 +28,11 @@ const login = async ({ email, password }) => {
     err.statusCode = 401;
     throw err;
   }
+  if (user.isBlocked) {
+    const err = new Error(errorMessages.USER_BLOCKED);
+    err.statusCode = 403;
+    throw err;
+  }
   const match = await bcrypt.compare(password, user.password);
   if (!match) {
     const err = new Error(errorMessages.INVALID_CREDENTIALS);

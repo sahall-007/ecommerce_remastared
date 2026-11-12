@@ -2,6 +2,7 @@ const orderRepo = require('../repositories/orderRepository');
 const cartRepo = require('../repositories/cartRepository');
 const walletRepo = require('../repositories/walletRepository');
 const userRepo = require('../repositories/userRepository');
+const productRepo = require('../repositories/productRepository');
 const errorMessages = require('../constants/errorMessages');
 const { getPagination } = require('../utils/pagination');
 
@@ -82,6 +83,27 @@ const placeOrder = async (userId, { addressIndex, paymentMethod }) => {
   });
 
   await cartRepo.clearCart(userId);
+
+  // Update product soldCount and stock
+  for (const item of cart.items) {
+    if (item.product && item.product._id) {
+      const prod = await productRepo.findById(item.product._id);
+      if (prod) {
+        prod.soldCount = (prod.soldCount || 0) + item.quantity;
+        if (prod.stock !== undefined && prod.stock !== null) {
+          prod.stock = Math.max(0, prod.stock - item.quantity);
+        }
+        if (prod.variants && prod.variants.length > 0) {
+          const variant = prod.variants.find((v) => v.name === item.variantName);
+          if (variant && variant.stock !== undefined) {
+            variant.stock = Math.max(0, variant.stock - item.quantity);
+          }
+        }
+        await prod.save();
+      }
+    }
+  }
+
   return order;
 };
 

@@ -13,6 +13,7 @@ module.exports = {
   NO_TOKEN: 'No token provided',
   NO_REFRESH_TOKEN: 'No refresh token provided',
   GUEST_RESTRICTED: 'Guests cannot perform this action — please register',
+  USER_BLOCKED: 'Your account has been blocked by administrator',
 
   // User
   USER_NOT_FOUND: 'User not found',
@@ -20,9 +21,16 @@ module.exports = {
   MAX_ADDRESSES: 'Maximum of 3 addresses allowed',
   ADDRESS_NOT_FOUND: 'Address not found',
 
+  // Category & Brand
+  CATEGORY_NOT_FOUND: 'Category not found',
+  CATEGORY_EXISTS: 'Category with this name already exists',
+  BRAND_NOT_FOUND: 'Brand not found',
+  BRAND_EXISTS: 'Brand with this name already exists',
+
   // Product
   PRODUCT_NOT_FOUND: 'Product not found',
   VARIANT_NOT_FOUND: 'Variant not found on this product',
+  MAX_IMAGES_EXCEEDED: 'Maximum of 5 images allowed',
 
   // Cart
   CART_NOT_FOUND: 'Cart not found',

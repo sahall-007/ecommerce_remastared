@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'admin', 'guest'], default: 'user' },
     profileImage: { type: String },
     isGuest: { type: Boolean, default: false },
+    isBlocked: { type: Boolean, default: false },
     addresses: { type: [addressSchema], default: [] },
     wallet: {
       balance: { type: Number, default: 0 },

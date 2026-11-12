@@ -13,6 +13,22 @@ module.exports = {
   ADDRESS_ADDED: 'Address added successfully',
   ADDRESS_UPDATED: 'Address updated successfully',
   ADDRESS_DELETED: 'Address deleted successfully',
+  USERS_FETCHED: 'Users fetched successfully',
+  USER_STATUS_UPDATED: 'User status updated successfully',
+
+  // Category
+  CATEGORIES_FETCHED: 'Categories fetched successfully',
+  CATEGORY_FETCHED: 'Category fetched successfully',
+  CATEGORY_CREATED: 'Category created successfully',
+  CATEGORY_UPDATED: 'Category updated successfully',
+  CATEGORY_DELETED: 'Category deleted successfully',
+
+  // Brand
+  BRANDS_FETCHED: 'Brands fetched successfully',
+  BRAND_FETCHED: 'Brand fetched successfully',
+  BRAND_CREATED: 'Brand created successfully',
+  BRAND_UPDATED: 'Brand updated successfully',
+  BRAND_DELETED: 'Brand deleted successfully',
 
   // Product
   PRODUCTS_FETCHED: 'Products fetched successfully',
