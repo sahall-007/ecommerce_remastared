@@ -209,7 +209,7 @@ export default function ProductForm() {
 
   const handleReCrop = (vIndex, photoIndex) => {
     const photo = variants[vIndex].photos[photoIndex];
-    setCropSourceUrl(photo.url);
+    setCropSourceUrl(photo.preview || getImageUrl(photo.url));
     setTargetVariantIndex(vIndex);
     setReCroppingPhotoIndex(photoIndex);
     setCropperOpen(true);
@@ -236,6 +236,7 @@ export default function ProductForm() {
         const photoObj = {
           id: Date.now(),
           url: serverUrl || croppedDataUrl,
+          preview: croppedDataUrl,
           file: croppedBlob,
           isPendingUpload: !serverUrl,
         };
@@ -682,7 +683,7 @@ export default function ProductForm() {
                         className="group relative rounded-lg border border-gray-200 overflow-hidden bg-white shadow-2xs"
                       >
                         <img
-                          src={photo.url}
+                          src={photo.preview || getImageUrl(photo.url)}
                           alt={`Variant ${vIndex + 1} photo ${pIdx + 1}`}
                           className="w-full h-24 object-contain p-1"
                           onError={handleImageError}
