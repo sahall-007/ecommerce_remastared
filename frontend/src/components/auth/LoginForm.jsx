@@ -30,7 +30,11 @@ export default function LoginForm({ onGuestLogin }) {
       dispatch(setCredentials({ token: accessToken, user }));
       await Promise.all([dispatch(fetchCart()), dispatch(fetchWishlist())]);
       toast.success(`Welcome back, ${user.name}!`);
-      navigate('/');
+      if (user.role === 'admin') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/');
+      }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Login failed');
     } finally {

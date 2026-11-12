@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
+import toast from 'react-hot-toast';
 
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import PrivateRoute from './components/common/PrivateRoute';
+import AdminRoute from './components/common/AdminRoute';
+import AdminLayout from './components/admin/AdminLayout';
 
 import Home from './pages/Home';
 import ProductListing from './pages/ProductListing';
@@ -23,116 +26,247 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import NotFound from './pages/NotFound';
 
-import { selectIsAuthenticated } from './store/slices/authSlice';
-import { fetchCart } from './store/slices/cartSlice';
-import { fetchWishlist } from './store/slices/wishlistSlice';
+// Admin Pages
+import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminUsers from './pages/admin/AdminUsers';
+import AdminProducts from './pages/admin/AdminProducts';
+import ProductForm from './pages/admin/ProductForm';
+import AdminCategories from './pages/admin/AdminCategories';
+import AdminBrands from './pages/admin/AdminBrands';
 
-export default function App() {
+import { selectIsAuthenticated, logout, updateUser } from './store/slices/authSlice';
+import { fetchCart, clearCartLocal } from './store/slices/cartSlice';
+import { fetchWishlist, clearWishlistLocal } from './store/slices/wishlistSlice';
+import { getProfile } from './api/user';
+
+function StoreLayout({ children }) {
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}
+
+function AppContent() {
   const dispatch = useDispatch();
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const location = useLocation();
 
+  // Initial Auth & Blocked Check on App mount / route change
   useEffect(() => {
-    if (isAuthenticated) {
+    const token = localStorage.getItem('token');
+    if (token && isAuthenticated) {
+      getProfile()
+        .then((res) => {
+          const u = res.data?.data?.user;
+          if (u?.isBlocked) {
+            dispatch(logout());
+            dispatch(clearCartLocal());
+            dispatch(clearWishlistLocal());
+            toast.error('Your account has been blocked by administrator');
+            window.location.href = '/login';
+            return;
+          }
+          if (u) {
+            dispatch(updateUser(u));
+          }
+        })
+        .catch((err) => {
+          const status = err.response?.status;
+          const msg = err.response?.data?.message?.toLowerCase() || '';
+          if (status === 403 || msg.includes('blocked')) {
+            dispatch(logout());
+            dispatch(clearCartLocal());
+            dispatch(clearWishlistLocal());
+            toast.error('Your account has been blocked by administrator');
+            window.location.href = '/login';
+          }
+        });
+
       dispatch(fetchCart());
       dispatch(fetchWishlist());
     }
   }, [isAuthenticated, dispatch]);
 
   return (
+    <>
+      <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+      <Routes>
+        {/* Admin Section (Standalone Sidebar Layout) */}
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminLayout />
+            </AdminRoute>
+          }
+        >
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="users" element={<AdminUsers />} />
+          <Route path="products" element={<AdminProducts />} />
+          <Route path="products/add" element={<ProductForm />} />
+          <Route path="products/edit/:id" element={<ProductForm />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="brands" element={<AdminBrands />} />
+        </Route>
+
+        {/* Public & Customer Storefront Routes */}
+        <Route
+          path="/"
+          element={
+            <StoreLayout>
+              <Home />
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/products"
+          element={
+            <StoreLayout>
+              <ProductListing />
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/products/:id"
+          element={
+            <StoreLayout>
+              <ProductDetail />
+            </StoreLayout>
+          }
+        />
+
+        {/* Customer Protected Routes */}
+        <Route
+          path="/cart"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <Cart />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <Wishlist />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <Checkout />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/order-success/:orderId"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <OrderSuccess />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <OrderHistory />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <OrderDetail />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/wallet"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <Wallet />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <Profile />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/change-password"
+          element={
+            <StoreLayout>
+              <PrivateRoute>
+                <ChangePassword />
+              </PrivateRoute>
+            </StoreLayout>
+          }
+        />
+
+        {/* Auth Routes */}
+        <Route
+          path="/login"
+          element={
+            <StoreLayout>
+              <Login />
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <StoreLayout>
+              <Register />
+            </StoreLayout>
+          }
+        />
+
+        {/* 404 */}
+        <Route
+          path="*"
+          element={
+            <StoreLayout>
+              <NotFound />
+            </StoreLayout>
+          }
+        />
+      </Routes>
+    </>
+  );
+}
+
+export default function App() {
+  return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
-        <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
-        <Navbar />
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/products" element={<ProductListing />} />
-            <Route path="/products/:id" element={<ProductDetail />} />
-
-            {/* Protected Routes */}
-            <Route
-              path="/cart"
-              element={
-                <PrivateRoute>
-                  <Cart />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/wishlist"
-              element={
-                <PrivateRoute>
-                  <Wishlist />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/checkout"
-              element={
-                <PrivateRoute>
-                  <Checkout />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/order-success/:orderId"
-              element={
-                <PrivateRoute>
-                  <OrderSuccess />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/orders"
-              element={
-                <PrivateRoute>
-                  <OrderHistory />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/orders/:id"
-              element={
-                <PrivateRoute>
-                  <OrderDetail />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/wallet"
-              element={
-                <PrivateRoute>
-                  <Wallet />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <PrivateRoute>
-                  <Profile />
-                </PrivateRoute>
-              }
-            />
-            <Route
-              path="/change-password"
-              element={
-                <PrivateRoute>
-                  <ChangePassword />
-                </PrivateRoute>
-              }
-            />
-
-            {/* Public Auth Routes */}
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-
-            {/* 404 */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+      <AppContent />
     </BrowserRouter>
   );
 }

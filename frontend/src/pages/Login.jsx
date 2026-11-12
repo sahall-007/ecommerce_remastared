@@ -8,15 +8,19 @@ import { setCredentials } from '../store/slices/authSlice';
 import useAuth from '../hooks/useAuth';
 
 export default function Login() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate('/', { replace: true });
+      if (user?.role === 'admin') {
+        navigate('/admin/dashboard', { replace: true });
+      } else {
+        navigate('/', { replace: true });
+      }
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, user, navigate]);
 
   const handleGuestLogin = async () => {
     try {

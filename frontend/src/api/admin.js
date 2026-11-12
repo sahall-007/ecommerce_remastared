@@ -1,0 +1,33 @@
+import api from './axios';
+
+// Users
+export const getUsers = (params) => api.get('/admin/users', { params });
+export const toggleBlockUser = (id) => api.patch(`/admin/users/${id}/block`);
+
+// Products
+export const getAdminProducts = (params) => api.get('/admin/products', { params });
+export const createAdminProduct = (data) => {
+  const isFormData = data instanceof FormData;
+  return api.post('/admin/products', data, {
+    headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : {},
+  });
+};
+export const updateAdminProduct = (id, data) => {
+  const isFormData = data instanceof FormData;
+  return api.put(`/admin/products/${id}`, data, {
+    headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : {},
+  });
+};
+export const deleteAdminProduct = (id) => api.delete(`/admin/products/${id}`);
+
+// Categories
+export const getAdminCategories = (params) => api.get('/admin/categories', { params });
+export const createAdminCategory = (data) => api.post('/admin/categories', data);
+export const updateAdminCategory = (id, data) => api.put(`/admin/categories/${id}`, data);
+export const deleteAdminCategory = (id) => api.delete(`/admin/categories/${id}`);
+
+// Brands
+export const getAdminBrands = (params) => api.get('/admin/brands', { params });
+export const createAdminBrand = (data) => api.post('/admin/brands', data);
+export const updateAdminBrand = (id, data) => api.put(`/admin/brands/${id}`, data);
+export const deleteAdminBrand = (id) => api.delete(`/admin/brands/${id}`);

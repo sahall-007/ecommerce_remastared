@@ -1,4 +1,5 @@
 import axios from 'axios';
+import toast from 'react-hot-toast';
 
 const api = axios.create({
   baseURL: 'http://localhost:3000/api',
@@ -17,7 +18,7 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor: handle 401, try refresh
+// Response interceptor: handle 401 & 403 (blocked user)
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -36,8 +37,26 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const status = error.response?.status;
+    const errorData = error.response?.data;
+    const errorMessage = errorData?.message?.toLowerCase() || '';
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Handle 403 blocked user
+    if (
+      status === 403 &&
+      (errorData?.isBlocked || errorMessage.includes('blocked') || errorMessage.includes('user_blocked'))
+    ) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      toast.error('Your account has been blocked by administrator', { id: 'user-blocked-toast' });
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+      return Promise.reject(error);
+    }
+
+    // Handle 401 token refresh
+    if (status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -69,7 +88,10 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         localStorage.removeItem('token');
-        window.location.href = '/login';
+        localStorage.removeItem('user');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

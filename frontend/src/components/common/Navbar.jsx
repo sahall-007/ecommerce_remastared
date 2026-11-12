@@ -57,6 +57,14 @@ export default function Navbar() {
           <div className="hidden md:flex items-center space-x-8">
             <Link to="/" className="text-gray-600 hover:text-blue-500 font-medium transition-colors">Home</Link>
             <Link to="/products" className="text-gray-600 hover:text-blue-500 font-medium transition-colors">Products</Link>
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin/dashboard"
+                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors"
+              >
+                ⚙️ Admin Panel
+              </Link>
+            )}
           </div>
 
           {/* Right side */}
@@ -108,6 +116,15 @@ export default function Navbar() {
                       <p className="text-sm font-medium text-gray-900">{user?.name}</p>
                       <p className="text-xs text-gray-500">{user?.email}</p>
                     </div>
+                    {user?.role === 'admin' && (
+                      <Link
+                        to="/admin/dashboard"
+                        onClick={() => setDropdownOpen(false)}
+                        className="block px-4 py-2 text-sm text-purple-600 font-medium hover:bg-purple-50"
+                      >
+                        ⚙️ Admin Panel
+                      </Link>
+                    )}
                     <Link to="/profile" onClick={() => setDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Profile</Link>
                     <Link to="/orders" onClick={() => setDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Orders</Link>
                     <Link to="/wallet" onClick={() => setDropdownOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Wallet</Link>
