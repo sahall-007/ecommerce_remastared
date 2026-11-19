@@ -9,14 +9,14 @@ const findById = (id) => Order.findById(id);
 
 const findByIdAndUser = (id, userId) => Order.findOne({ _id: id, user: userId });
 
-const findAllOrders = (skip, limit) =>
-  Order.find()
+const findAllOrders = (skip, limit, query = {}) =>
+  Order.find(query)
     .sort({ createdAt: -1 })
     .skip(skip)
     .limit(limit)
     .populate('user', 'name email');
 
-const countOrders = () => Order.countDocuments();
+const countOrders = (query = {}) => Order.countDocuments(query);
 
 const save = (order) => order.save();
 

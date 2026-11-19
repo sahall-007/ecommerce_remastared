@@ -189,13 +189,26 @@ const requestReturn = async (userId, orderId, { reason, photos = [] }) => {
   return order;
 };
 
-const getAllOrders = async (page = 1, limit = 10) => {
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+const getAllOrders = async (page = 1, limit = 10, status = '', search = '') => {
+  const query = {};
+  if (status && status !== 'all') {
+    query.orderStatus = status;
+  }
+  if (search && search.trim()) {
+    query.$or = [
+      { orderNumber: { $regex: search.trim(), $options: 'i' } },
+    ];
+  }
+
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.max(1, parseInt(limit, 10) || 10);
+  const skip = (pageNum - 1) * limitNum;
+
   const [orders, total] = await Promise.all([
-    orderRepo.findAllOrders(skip, parseInt(limit)),
-    orderRepo.countOrders(),
+    orderRepo.findAllOrders(skip, limitNum, query),
+    orderRepo.countOrders(query),
   ]);
-  return { orders, pagination: getPagination(page, limit, total) };
+  return { orders, pagination: getPagination(pageNum, limitNum, total) };
 };
 
 const updateOrderStatus = async (orderId, { status }) => {
@@ -205,7 +218,33 @@ const updateOrderStatus = async (orderId, { status }) => {
     err.statusCode = 404;
     throw err;
   }
+
+  const prevStatus = order.orderStatus;
   order.orderStatus = status;
+
+  if (status === 'delivered' && order.paymentMethod === 'cod') {
+    order.paymentStatus = 'paid';
+  }
+
+  // If newly cancelled and paid with wallet, refund wallet
+  if (status === 'cancelled' && prevStatus !== 'cancelled') {
+    if (order.paymentMethod === 'wallet' && order.paymentStatus === 'paid') {
+      const user = await userRepo.findById(order.user);
+      if (user) {
+        user.wallet.balance += order.grandTotal;
+        await user.save();
+        await walletRepo.createTransaction({
+          user: order.user,
+          type: 'credit',
+          amount: order.grandTotal,
+          description: 'Order cancelled by admin - refund',
+          orderId: order._id,
+        });
+        order.paymentStatus = 'refunded';
+      }
+    }
+  }
+
   await orderRepo.save(order);
   return order;
 };
@@ -221,21 +260,40 @@ const processReturn = async (orderId, { approved, rejectionReason }) => {
   if (approved) {
     order.orderStatus = 'return_approved';
     const user = await userRepo.findById(order.user);
-    user.wallet.balance += order.grandTotal;
-    await user.save();
-    await walletRepo.createTransaction({
-      user: order.user,
-      type: 'credit',
-      amount: order.grandTotal,
-      description: 'Return approved refund',
-      orderId: order._id,
-    });
-    order.paymentStatus = 'refunded';
+    if (user && order.paymentStatus !== 'refunded') {
+      user.wallet.balance += order.grandTotal;
+      await user.save();
+      await walletRepo.createTransaction({
+        user: order.user,
+        type: 'credit',
+        amount: order.grandTotal,
+        description: 'Return approved refund',
+        orderId: order._id,
+      });
+      order.paymentStatus = 'refunded';
+    }
+
+    // Restore stock and decrement soldCount
+    for (const item of order.items) {
+      if (item.product) {
+        const prod = await productRepo.findById(item.product);
+        if (prod) {
+          prod.soldCount = Math.max(0, (prod.soldCount || 0) - item.quantity);
+          if (prod.stock !== undefined) prod.stock += item.quantity;
+          if (prod.variants && prod.variants.length > 0) {
+            const v = prod.variants.find((vr) => vr.name === item.variantName);
+            if (v && v.stock !== undefined) v.stock += item.quantity;
+          }
+          await productRepo.save(prod);
+        }
+      }
+    }
   } else {
     order.orderStatus = 'return_rejected';
-    if (order.returnRequest) {
-      order.returnRequest.rejectionReason = rejectionReason || '';
+    if (!order.returnRequest) {
+      order.returnRequest = { requestedAt: new Date() };
     }
+    order.returnRequest.rejectionReason = rejectionReason || 'Request did not meet return policy criteria.';
   }
 
   await orderRepo.save(order);

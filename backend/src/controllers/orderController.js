@@ -51,7 +51,8 @@ const requestReturn = async (req, res, next) => {
 // Admin
 const getAllOrders = async (req, res, next) => {
   try {
-    const result = await orderService.getAllOrders(req.query.page, req.query.limit);
+    const { page, limit, status, search } = req.query;
+    const result = await orderService.getAllOrders(page, limit, status, search);
     sendSuccess(res, statusCodes.OK, messages.ORDERS_FETCHED, result);
   } catch (err) {
     next(err);

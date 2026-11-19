@@ -33,6 +33,7 @@ import AdminProducts from './pages/admin/AdminProducts';
 import ProductForm from './pages/admin/ProductForm';
 import AdminCategories from './pages/admin/AdminCategories';
 import AdminBrands from './pages/admin/AdminBrands';
+import AdminOrders from './pages/admin/AdminOrders';
 
 import { selectIsAuthenticated, logout, updateUser } from './store/slices/authSlice';
 import { fetchCart, clearCartLocal } from './store/slices/cartSlice';
@@ -111,6 +112,7 @@ function AppContent() {
           <Route path="products/edit/:id" element={<ProductForm />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="brands" element={<AdminBrands />} />
+          <Route path="orders" element={<AdminOrders />} />
         </Route>
 
         {/* Public & Customer Storefront Routes */}

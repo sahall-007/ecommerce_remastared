@@ -49,3 +49,10 @@ export const getAdminBrands = (params) => api.get('/admin/brands', { params });
 export const createAdminBrand = (data) => api.post('/admin/brands', data);
 export const updateAdminBrand = (id, data) => api.put(`/admin/brands/${id}`, data);
 export const deleteAdminBrand = (id) => api.delete(`/admin/brands/${id}`);
+
+// Orders
+export const getAdminOrders = (params) => api.get('/admin/orders', { params });
+export const updateAdminOrderStatus = (id, status) =>
+  api.put(`/admin/orders/${id}/status`, { status });
+export const processAdminReturn = (id, { approved, rejectionReason }) =>
+  api.put(`/admin/orders/${id}/return`, { approved, rejectionReason });

@@ -32,7 +32,7 @@ export default function Navbar() {
   const handleLogout = async () => {
     try {
       await authAPI.logout();
-    } catch {}
+    } catch { }
     dispatch(logout());
     dispatch(clearCartLocal());
     dispatch(clearWishlistLocal());
@@ -62,7 +62,7 @@ export default function Navbar() {
                 to="/admin/dashboard"
                 className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700 hover:bg-purple-200 transition-colors"
               >
-                ⚙️ Admin Panel
+                Admin Panel
               </Link>
             )}
           </div>
