@@ -93,19 +93,19 @@ export default function ImageZoom({ src, alt }) {
         </div>
       </div>
 
-      {/* Main Image Container */}
+      {/* Main Image Container: Full size portrait with minimal padding to eliminate empty white space */}
       <div
         ref={containerRef}
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        className="relative w-full h-[380px] sm:h-[450px] bg-white flex items-center justify-center p-6 cursor-crosshair overflow-hidden"
+        className="relative w-full h-[450px] sm:h-[520px] bg-white flex items-center justify-center p-2 cursor-crosshair overflow-hidden"
       >
         <img
           ref={imgRef}
           src={safeSrc}
           alt={alt}
-          className="max-h-full max-w-full object-contain pointer-events-none transition-transform duration-150"
+          className="w-full h-full object-contain pointer-events-none transition-transform duration-150"
           onError={handleImageError}
         />
 

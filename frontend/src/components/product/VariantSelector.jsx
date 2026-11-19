@@ -25,11 +25,10 @@ export default function VariantSelector({ variants, selected, onSelect }) {
         </label>
         {selected && (
           <span
-            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-              selected.stock > 0
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700'
-            }`}
+            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${selected.stock > 0
+              ? 'bg-green-100 text-green-700'
+              : 'bg-red-100 text-red-700'
+              }`}
           >
             {selected.stock > 0 ? `${selected.stock} units left` : 'Out of Stock'}
           </span>
@@ -46,8 +45,10 @@ export default function VariantSelector({ variants, selected, onSelect }) {
         >
           {variants.map((v, idx) => {
             const specs = [
-              v.color && `Color: ${v.color}`,
-              v.storage && `Storage: ${v.storage}`,
+              v.color && v.color,
+              // v.color && `Color: ${v.color}`,
+              v.storage && v.storage,
+              // v.storage && `Storage: ${v.storage}`,
             ]
               .filter(Boolean)
               .join(' | ') || v.name || `Option ${idx + 1}`;
@@ -57,7 +58,7 @@ export default function VariantSelector({ variants, selected, onSelect }) {
 
             return (
               <option key={v._id || idx} value={idx}>
-                {specs} — {priceStr}{stockStr}
+                {specs} | {priceStr}{stockStr}
               </option>
             );
           })}
@@ -71,25 +72,7 @@ export default function VariantSelector({ variants, selected, onSelect }) {
         </div>
       </div>
 
-      {/* Selected Spec Pills */}
-      {selected && (
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {selected.color && (
-            <span className="inline-flex items-center text-xs bg-white border border-gray-200 text-gray-700 px-2.5 py-1 rounded-md font-medium shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-blue-500 mr-1.5" />
-              Color: <strong className="ml-1 text-gray-900">{selected.color}</strong>
-            </span>
-          )}
-          {selected.storage && (
-            <span className="inline-flex items-center text-xs bg-white border border-gray-200 text-gray-700 px-2.5 py-1 rounded-md font-medium shadow-2xs">
-              <svg className="w-3 h-3 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              Storage: <strong className="ml-1 text-gray-900">{selected.storage}</strong>
-            </span>
-          )}
-        </div>
-      )}
+
     </div>
   );
 }

@@ -10,6 +10,7 @@ import {
 } from '../../api/admin';
 import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { PageLoader } from '../../components/common/Loader';
 import toast from 'react-hot-toast';
 
@@ -33,6 +34,10 @@ export default function AdminBrands() {
   const [editingBrand, setEditingBrand] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    brand: null,
+  });
 
   const {
     register,
@@ -118,15 +123,22 @@ export default function AdminBrands() {
     }
   };
 
-  const handleDelete = async (brand) => {
-    if (!window.confirm(`Are you sure you want to delete brand "${brand.name}"?`)) {
-      return;
-    }
+  const handleOpenDelete = (brand) => {
+    setDeleteModal({
+      isOpen: true,
+      brand,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    const brand = deleteModal.brand;
+    if (!brand) return;
 
     setDeletingId(brand._id);
     try {
       await deleteAdminBrand(brand._id);
-      toast.success('Brand deleted successfully');
+      toast.success(`Brand "${brand.name}" deleted successfully`);
+      setDeleteModal({ isOpen: false, brand: null });
       fetchBrandsList(page);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete brand');
@@ -207,7 +219,7 @@ export default function AdminBrands() {
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDelete(b)}
+                          onClick={() => handleOpenDelete(b)}
                           disabled={isDeleting}
                           className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50"
                         >
@@ -224,6 +236,18 @@ export default function AdminBrands() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, brand: null })}
+        onConfirm={handleConfirmDelete}
+        loading={Boolean(deletingId)}
+        type="danger"
+        title="Delete Brand"
+        message={`Are you sure you want to delete brand "${deleteModal.brand?.name}"? Products linked to this brand may need reassignment. This action cannot be undone.`}
+        confirmText="Delete Brand"
+      />
 
       {/* Add / Edit Brand Modal */}
       <Modal

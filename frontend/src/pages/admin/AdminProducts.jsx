@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getAdminProducts, deleteAdminProduct } from '../../api/admin';
 import Pagination from '../../components/common/Pagination';
 import { PageLoader } from '../../components/common/Loader';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { formatPrice } from '../../utils/formatPrice';
 import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 import toast from 'react-hot-toast';
@@ -15,6 +16,10 @@ export default function AdminProducts() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [deletingId, setDeletingId] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    product: null,
+  });
 
   const fetchProductsList = (currentPage = page) => {
     setLoading(true);
@@ -34,15 +39,22 @@ export default function AdminProducts() {
     fetchProductsList(page);
   }, [page]);
 
-  const handleDelete = async (prod) => {
-    if (!window.confirm(`Are you sure you want to delete "${prod.name}"? This cannot be undone.`)) {
-      return;
-    }
+  const handleOpenDelete = (prod) => {
+    setDeleteModal({
+      isOpen: true,
+      product: prod,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    const prod = deleteModal.product;
+    if (!prod) return;
 
     setDeletingId(prod._id);
     try {
       await deleteAdminProduct(prod._id);
-      toast.success('Product deleted successfully');
+      toast.success(`Product "${prod.name}" deleted successfully`);
+      setDeleteModal({ isOpen: false, product: null });
       fetchProductsList(page);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete product');
@@ -146,7 +158,7 @@ export default function AdminProducts() {
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDelete(p)}
+                          onClick={() => handleOpenDelete(p)}
                           disabled={isDeleting}
                           className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50"
                         >
@@ -163,6 +175,18 @@ export default function AdminProducts() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, product: null })}
+        onConfirm={handleConfirmDelete}
+        loading={Boolean(deletingId)}
+        type="danger"
+        title="Delete Product"
+        message={`Are you sure you want to delete "${deleteModal.product?.name}"? All its variant inventory, images, and catalog details will be permanently removed. This cannot be undone.`}
+        confirmText="Delete Product"
+      />
     </div>
   );
 }

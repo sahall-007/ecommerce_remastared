@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useDebounce from '../../hooks/useDebounce';
 import { searchProducts } from '../../api/products';
-import { formatPrice } from '../../utils/formatPrice';
 import { getImageUrl, handleImageError } from '../../utils/imageHelper';
 
 export default function SearchBar() {
@@ -52,10 +51,20 @@ export default function SearchBar() {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-xl">
+    <div ref={containerRef} className="relative w-full max-w-xl text-left">
       <div className="relative">
-        <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <svg
+          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
         </svg>
         <input
           type="text"
@@ -64,32 +73,53 @@ export default function SearchBar() {
           onKeyDown={handleKeyDown}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder="Search for mobiles, laptops..."
-          className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50"
+          className="w-full pl-11 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder-gray-400 font-medium text-sm shadow-sm transition-all"
         />
         {loading && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
         )}
       </div>
 
+      {/* Search Results Dropdown */}
       {open && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 z-50 overflow-hidden">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 overflow-hidden divide-y divide-gray-100 animate-in fade-in slide-in-from-top-1 duration-150">
           {results.map((product) => (
             <div
               key={product._id}
               onClick={() => handleSelect(product)}
-              className="flex items-center space-x-3 px-4 py-3 hover:bg-gray-50 cursor-pointer transition-colors"
+              className="flex items-center space-x-3.5 px-4 py-3 hover:bg-slate-100/80 cursor-pointer transition-colors duration-150 group"
             >
-              <img
-                src={getImageUrl(product.images?.[0] || product.image)}
-                alt={product.name}
-                className="w-10 h-10 rounded-lg object-contain p-0.5 bg-gray-50 flex-shrink-0"
-                onError={handleImageError}
-              />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
-                <p className="text-xs text-gray-500">{product.brand}</p>
+              {/* Product Image on the Left */}
+              <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-200/80 p-1 flex items-center justify-center flex-shrink-0 group-hover:border-blue-300 transition-colors">
+                <img
+                  src={getImageUrl(product.images?.[0] || product.image)}
+                  alt={product.name}
+                  className="w-full h-full object-contain"
+                  onError={handleImageError}
+                />
               </div>
-              <span className="text-sm font-semibold text-blue-600 flex-shrink-0">{formatPrice(product.basePrice)}</span>
+
+              {/* Product Name on the Right (No Price) */}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 truncate transition-colors">
+                  {product.name}
+                </p>
+                {product.brand && (
+                  <p className="text-xs text-gray-500 capitalize mt-0.5">
+                    {product.brand} {product.category ? `• ${product.category}` : ''}
+                  </p>
+                )}
+              </div>
+
+              {/* Arrow Indicator */}
+              <svg
+                className="w-4 h-4 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all flex-shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
             </div>
           ))}
         </div>

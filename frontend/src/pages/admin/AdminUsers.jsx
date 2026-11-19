@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getUsers, toggleBlockUser } from '../../api/admin';
 import Pagination from '../../components/common/Pagination';
 import { PageLoader } from '../../components/common/Loader';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { formatDate } from '../../utils/formatDate';
 import toast from 'react-hot-toast';
 
@@ -12,6 +13,10 @@ export default function AdminUsers() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [actionLoadingId, setActionLoadingId] = useState(null);
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    user: null,
+  });
 
   const fetchUsersList = (currentPage = page) => {
     setLoading(true);
@@ -31,17 +36,25 @@ export default function AdminUsers() {
     fetchUsersList(page);
   }, [page]);
 
-  const handleToggleBlock = async (user) => {
+  const handleOpenConfirm = (user) => {
+    setConfirmModal({
+      isOpen: true,
+      user,
+    });
+  };
+
+  const handleConfirmToggleBlock = async () => {
+    const user = confirmModal.user;
+    if (!user) return;
+
     const isCurrentlyBlocked = user.isBlocked;
     const actionLabel = isCurrentlyBlocked ? 'Unblock' : 'Block';
-    if (!window.confirm(`Are you sure you want to ${actionLabel.toLowerCase()} user "${user.name}"?`)) {
-      return;
-    }
 
     setActionLoadingId(user._id);
     try {
       await toggleBlockUser(user._id);
-      toast.success(`User ${user.name} ${isCurrentlyBlocked ? 'unblocked' : 'blocked'} successfully`);
+      toast.success(`User "${user.name}" ${isCurrentlyBlocked ? 'unblocked' : 'blocked'} successfully`);
+      setConfirmModal({ isOpen: false, user: null });
       fetchUsersList(page);
     } catch (err) {
       toast.error(err.response?.data?.message || `Failed to ${actionLabel.toLowerCase()} user`);
@@ -125,7 +138,7 @@ export default function AdminUsers() {
                           <span className="text-xs text-gray-400 italic">Protected</span>
                         ) : (
                           <button
-                            onClick={() => handleToggleBlock(u)}
+                            onClick={() => handleOpenConfirm(u)}
                             disabled={isOperating}
                             className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 ${
                               isBlocked
@@ -151,6 +164,22 @@ export default function AdminUsers() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {/* Confirmation Modal */}
+      <ConfirmModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ isOpen: false, user: null })}
+        onConfirm={handleConfirmToggleBlock}
+        loading={Boolean(actionLoadingId)}
+        type={confirmModal.user?.isBlocked ? 'primary' : 'danger'}
+        title={`${confirmModal.user?.isBlocked ? 'Unblock' : 'Block'} User`}
+        message={
+          confirmModal.user?.isBlocked
+            ? `Are you sure you want to unblock "${confirmModal.user?.name}" (${confirmModal.user?.email})? They will be able to log in and use the store again.`
+            : `Are you sure you want to block "${confirmModal.user?.name}" (${confirmModal.user?.email})? They will be immediately blocked from placing orders, and active sessions will be terminated.`
+        }
+        confirmText={confirmModal.user?.isBlocked ? 'Unblock User' : 'Block User'}
+      />
     </div>
   );
 }

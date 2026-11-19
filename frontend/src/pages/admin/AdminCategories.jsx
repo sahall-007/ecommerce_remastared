@@ -10,6 +10,7 @@ import {
 } from '../../api/admin';
 import Pagination from '../../components/common/Pagination';
 import Modal from '../../components/common/Modal';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { PageLoader } from '../../components/common/Loader';
 import toast from 'react-hot-toast';
 
@@ -33,6 +34,10 @@ export default function AdminCategories() {
   const [editingCategory, setEditingCategory] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    category: null,
+  });
 
   const {
     register,
@@ -118,15 +123,22 @@ export default function AdminCategories() {
     }
   };
 
-  const handleDelete = async (cat) => {
-    if (!window.confirm(`Are you sure you want to delete category "${cat.name}"?`)) {
-      return;
-    }
+  const handleOpenDelete = (cat) => {
+    setDeleteModal({
+      isOpen: true,
+      category: cat,
+    });
+  };
+
+  const handleConfirmDelete = async () => {
+    const cat = deleteModal.category;
+    if (!cat) return;
 
     setDeletingId(cat._id);
     try {
       await deleteAdminCategory(cat._id);
-      toast.success('Category deleted successfully');
+      toast.success(`Category "${cat.name}" deleted successfully`);
+      setDeleteModal({ isOpen: false, category: null });
       fetchCategoriesList(page);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to delete category');
@@ -207,7 +219,7 @@ export default function AdminCategories() {
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDelete(c)}
+                          onClick={() => handleOpenDelete(c)}
                           disabled={isDeleting}
                           className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50"
                         >
@@ -224,6 +236,18 @@ export default function AdminCategories() {
       </div>
 
       <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, category: null })}
+        onConfirm={handleConfirmDelete}
+        loading={Boolean(deletingId)}
+        type="danger"
+        title="Delete Category"
+        message={`Are you sure you want to delete category "${deleteModal.category?.name}"? Products under this category may become uncategorized. This action cannot be undone.`}
+        confirmText="Delete Category"
+      />
 
       {/* Add / Edit Category Modal */}
       <Modal

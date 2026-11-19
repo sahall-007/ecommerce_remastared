@@ -37,13 +37,13 @@ export default function Home() {
           </div>
           <div className="flex justify-center gap-4">
             <Link
-              to="/products?category=mobile"
+              to="/products?category=Mobile"
               className="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
             >
               Shop Mobiles
             </Link>
             <Link
-              to="/products?category=laptop"
+              to="/products?category=Laptop"
               className="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
             >
               Shop Laptops
