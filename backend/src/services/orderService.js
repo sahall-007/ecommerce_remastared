@@ -284,7 +284,7 @@ const processReturn = async (orderId, { approved, rejectionReason }) => {
             const v = prod.variants.find((vr) => vr.name === item.variantName);
             if (v && v.stock !== undefined) v.stock += item.quantity;
           }
-          await productRepo.save(prod);
+          await prod.save();
         }
       }
     }

@@ -41,7 +41,18 @@ const cancelOrder = async (req, res, next) => {
 
 const requestReturn = async (req, res, next) => {
   try {
-    const order = await orderService.requestReturn(req.user.userId, req.params.id, req.body);
+    const uploadedPhotos = (req.files || []).map((file) => `/uploads/${file.filename}`);
+    const existingPhotos = Array.isArray(req.body.photos)
+      ? req.body.photos
+      : req.body.photos
+      ? [req.body.photos]
+      : [];
+    const allPhotos = [...uploadedPhotos, ...existingPhotos];
+
+    const order = await orderService.requestReturn(req.user.userId, req.params.id, {
+      reason: req.body.reason,
+      photos: allPhotos,
+    });
     sendSuccess(res, statusCodes.OK, messages.RETURN_REQUESTED, { order });
   } catch (err) {
     next(err);

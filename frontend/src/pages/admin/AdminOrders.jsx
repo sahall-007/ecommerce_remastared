@@ -53,7 +53,7 @@ export default function AdminOrders() {
   const [search, setSearch] = useState('');
   const [operatingId, setOperatingId] = useState(null);
 
-  // Modals
+  // Modals & Image Lightbox
   const [detailModal, setDetailModal] = useState({ isOpen: false, order: null });
   const [returnModal, setReturnModal] = useState({
     isOpen: false,
@@ -61,6 +61,7 @@ export default function AdminOrders() {
     rejectionReason: '',
     submitting: false,
   });
+  const [previewImage, setPreviewImage] = useState(null);
 
   const fetchOrdersList = (currentPage = page, status = statusFilter, query = search) => {
     setLoading(true);
@@ -84,6 +85,17 @@ export default function AdminOrders() {
   useEffect(() => {
     fetchOrdersList(page, statusFilter, search);
   }, [page, statusFilter]);
+
+  // Handle escape key to close image lightbox
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setPreviewImage(null);
+    };
+    if (previewImage) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [previewImage]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -144,7 +156,7 @@ export default function AdminOrders() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Order Management</h1>
           <p className="text-sm text-gray-500 mt-0.5">
-            Monitor incoming orders, track statuses, and review return requests. ({total} total orders)
+            Monitor incoming orders, track delivery statuses, and review customer return requests. ({total} total orders)
           </p>
         </div>
       </div>
@@ -256,7 +268,7 @@ export default function AdminOrders() {
                     <tr
                       key={order._id}
                       className={`hover:bg-gray-50/80 transition-colors ${
-                        isReturnRequested ? 'bg-orange-50/30' : ''
+                        isReturnRequested ? 'bg-orange-50/35' : ''
                       }`}
                     >
                       {/* Order ID & Date */}
@@ -329,7 +341,7 @@ export default function AdminOrders() {
                         </div>
                       </td>
 
-                      {/* Order Status Badge */}
+                      {/* Order Status Badge & Reason Snippet */}
                       <td className="py-3.5 px-5 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
@@ -338,6 +350,11 @@ export default function AdminOrders() {
                         >
                           {order.orderStatus?.replace('_', ' ')}
                         </span>
+                        {isReturnRequested && order.returnRequest?.reason && (
+                          <p className="text-[11px] text-orange-800 truncate max-w-[180px] mt-1 font-medium">
+                            "{order.returnRequest.reason}"
+                          </p>
+                        )}
                       </td>
 
                       {/* Actions */}
@@ -490,17 +507,51 @@ export default function AdminOrders() {
               </div>
             </div>
 
-            {/* Return Request Details (if present) */}
+            {/* Return Request Details & Photos (if present) */}
             {detailModal.order.returnRequest && (
-              <div className="p-4 bg-orange-50 border border-orange-200 rounded-xl space-y-2">
-                <h4 className="font-bold text-orange-900 text-xs uppercase tracking-wider">Return Request Information</h4>
-                <p className="text-xs text-orange-800">
-                  <strong>Customer Reason:</strong> {detailModal.order.returnRequest.reason || 'None provided'}
-                </p>
-                {detailModal.order.returnRequest.rejectionReason && (
-                  <p className="text-xs text-red-700 bg-red-50 p-2 rounded-lg border border-red-200">
-                    <strong>Admin Rejection Reason:</strong> {detailModal.order.returnRequest.rejectionReason}
+              <div className="p-4 bg-orange-50 border border-orange-200 rounded-xl space-y-3">
+                <h4 className="font-bold text-orange-900 text-xs uppercase tracking-wider">
+                  Customer Return Request Details
+                </h4>
+                <div className="bg-white p-3 rounded-lg border border-orange-200/60">
+                  <p className="text-xs font-semibold text-gray-500 mb-1">Customer Reason:</p>
+                  <p className="text-sm text-gray-900 font-medium">
+                    {detailModal.order.returnRequest.reason || 'No detailed reason specified.'}
                   </p>
+                </div>
+
+                {/* Return Proof Images */}
+                {detailModal.order.returnRequest.photos && detailModal.order.returnRequest.photos.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-orange-900 mb-2">
+                      Attached Photos ({detailModal.order.returnRequest.photos.length}) — Click to enlarge:
+                    </p>
+                    <div className="flex flex-wrap gap-2.5">
+                      {detailModal.order.returnRequest.photos.map((photoUrl, idx) => (
+                        <div
+                          key={idx}
+                          onClick={() => setPreviewImage(getImageUrl(photoUrl))}
+                          className="w-18 h-18 rounded-xl overflow-hidden border-2 border-orange-200 hover:border-blue-500 bg-white cursor-pointer shadow-xs hover:shadow-md transition-all group relative"
+                        >
+                          <img
+                            src={getImageUrl(photoUrl)}
+                            alt={`Return proof ${idx + 1}`}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
+                            onError={handleImageError}
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
+                            <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-bold">🔍</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {detailModal.order.returnRequest.rejectionReason && (
+                  <div className="text-xs text-red-700 bg-red-50 p-3 rounded-lg border border-red-200">
+                    <strong>Admin Rejection Reason:</strong> {detailModal.order.returnRequest.rejectionReason}
+                  </div>
                 )}
               </div>
             )}
@@ -517,19 +568,54 @@ export default function AdminOrders() {
       >
         {returnModal.order && (
           <div className="space-y-5 text-sm">
-            <div className="p-3.5 bg-orange-50/70 border border-orange-200 rounded-xl">
-              <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-xs text-orange-900 uppercase">Return Reason</span>
+            {/* Reason Box */}
+            <div className="p-4 bg-orange-50 border border-orange-200 rounded-xl space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-xs text-orange-900 uppercase">Customer Return Reason</span>
                 <span className="text-[11px] text-orange-700 font-mono">
                   Order #{returnModal.order.orderNumber}
                 </span>
               </div>
-              <p className="text-sm text-orange-900 font-medium">
-                "{returnModal.order.returnRequest?.reason || 'No detailed reason specified.'}"
-              </p>
-              <div className="mt-2.5 pt-2 border-t border-orange-200/80 flex items-center justify-between text-xs text-orange-800">
-                <span>Refund Amount:</span>
-                <span className="font-bold text-sm text-gray-900">
+              <div className="bg-white p-3 rounded-lg border border-orange-200/80 shadow-2xs">
+                <p className="text-sm text-gray-900 font-medium">
+                  "{returnModal.order.returnRequest?.reason || 'No detailed reason specified.'}"
+                </p>
+              </div>
+
+              {/* Photos submitted by user */}
+              {returnModal.order.returnRequest?.photos && returnModal.order.returnRequest.photos.length > 0 ? (
+                <div>
+                  <p className="text-xs font-semibold text-orange-900 mb-2">
+                    Proof Photos ({returnModal.order.returnRequest.photos.length}) — Click thumbnail to enlarge:
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {returnModal.order.returnRequest.photos.map((photoUrl, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => setPreviewImage(getImageUrl(photoUrl))}
+                        className="w-18 h-18 rounded-xl overflow-hidden border-2 border-orange-200 hover:border-blue-500 bg-white cursor-pointer shadow-xs hover:shadow-md transition-all group relative"
+                        title="Click to view large image"
+                      >
+                        <img
+                          src={getImageUrl(photoUrl)}
+                          alt={`Return proof ${idx + 1}`}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-150"
+                          onError={handleImageError}
+                        />
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
+                          <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-bold">🔍</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500 italic">No photos were attached with this return request.</p>
+              )}
+
+              <div className="pt-2 border-t border-orange-200/80 flex items-center justify-between text-xs text-orange-900">
+                <span>Total Refund to Wallet:</span>
+                <span className="font-bold text-base text-gray-900">
                   {formatPrice(returnModal.order.grandTotal)}
                 </span>
               </div>
@@ -544,11 +630,11 @@ export default function AdminOrders() {
                 rows={3}
                 value={returnModal.rejectionReason}
                 onChange={(e) => setReturnModal((prev) => ({ ...prev, rejectionReason: e.target.value }))}
-                placeholder="e.g. Products returned must be unused with original packaging, tags, and accessories..."
+                placeholder="e.g. Returned items must be undamaged with original packaging, tags, and all accessories intact..."
                 className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
               />
               <p className="text-[11px] text-gray-400 mt-1">
-                This explanation will be displayed directly to the customer in their order details.
+                This explanation will be displayed directly to the customer in their order details page.
               </p>
             </div>
 
@@ -574,6 +660,34 @@ export default function AdminOrders() {
           </div>
         )}
       </Modal>
+
+      {/* Large Image Lightbox Preview */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm cursor-zoom-out animate-in fade-in duration-150"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="relative max-w-4xl max-h-[85vh] bg-white rounded-2xl overflow-hidden shadow-2xl p-2 cursor-default flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setPreviewImage(null)}
+              className="absolute top-3 right-3 z-10 w-8 h-8 bg-black/60 hover:bg-black/90 text-white rounded-full flex items-center justify-center shadow-lg transition-colors cursor-pointer text-sm font-bold"
+            >
+              ✕
+            </button>
+            <img
+              src={previewImage}
+              alt="Return proof full view"
+              className="max-h-[80vh] max-w-full w-auto h-auto object-contain rounded-xl select-none"
+              onError={handleImageError}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -21,6 +21,8 @@ const updateProduct = (id, data) => Product.findByIdAndUpdate(id, data, { new: t
 
 const deleteProduct = (id) => Product.findByIdAndDelete(id);
 
+const save = (product) => product.save();
+
 module.exports = {
   findAll,
   countAll,
@@ -30,4 +32,5 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  save,
 };
