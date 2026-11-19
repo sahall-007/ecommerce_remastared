@@ -523,15 +523,16 @@ export default function AdminOrders() {
                 {/* Return Proof Images */}
                 {detailModal.order.returnRequest.photos && detailModal.order.returnRequest.photos.length > 0 && (
                   <div>
-                    <p className="text-xs font-semibold text-orange-900 mb-2">
+                    <p className="text-xs font-semibold text-orange-900 mb-1.5">
                       Attached Photos ({detailModal.order.returnRequest.photos.length}) — Click to enlarge:
                     </p>
-                    <div className="flex flex-wrap gap-2.5">
+                    <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-thin">
                       {detailModal.order.returnRequest.photos.map((photoUrl, idx) => (
                         <div
                           key={idx}
                           onClick={() => setPreviewImage(getImageUrl(photoUrl))}
-                          className="w-18 h-18 rounded-xl overflow-hidden border-2 border-orange-200 hover:border-blue-500 bg-white cursor-pointer shadow-xs hover:shadow-md transition-all group relative"
+                          className="w-14 h-14 rounded-lg overflow-hidden border border-orange-300 hover:border-blue-500 bg-white cursor-pointer shadow-2xs hover:shadow-sm transition-all group relative flex-shrink-0"
+                          title="Click to view large image"
                         >
                           <img
                             src={getImageUrl(photoUrl)}
@@ -540,7 +541,7 @@ export default function AdminOrders() {
                             onError={handleImageError}
                           />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 flex items-center justify-center transition-colors">
-                            <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-bold">🔍</span>
+                            <span className="text-white opacity-0 group-hover:opacity-100 text-[10px] font-bold">🔍</span>
                           </div>
                         </div>
                       ))}
@@ -585,15 +586,15 @@ export default function AdminOrders() {
               {/* Photos submitted by user */}
               {returnModal.order.returnRequest?.photos && returnModal.order.returnRequest.photos.length > 0 ? (
                 <div>
-                  <p className="text-xs font-semibold text-orange-900 mb-2">
-                    Proof Photos ({returnModal.order.returnRequest.photos.length}) — Click thumbnail to enlarge:
+                  <p className="text-xs font-semibold text-orange-900 mb-1.5">
+                    Proof Photos ({returnModal.order.returnRequest.photos.length}) — Click to enlarge:
                   </p>
-                  <div className="flex flex-wrap gap-2.5">
+                  <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-thin">
                     {returnModal.order.returnRequest.photos.map((photoUrl, idx) => (
                       <div
                         key={idx}
                         onClick={() => setPreviewImage(getImageUrl(photoUrl))}
-                        className="w-18 h-18 rounded-xl overflow-hidden border-2 border-orange-200 hover:border-blue-500 bg-white cursor-pointer shadow-xs hover:shadow-md transition-all group relative"
+                        className="w-14 h-14 rounded-lg overflow-hidden border border-orange-300 hover:border-blue-500 bg-white cursor-pointer shadow-2xs hover:shadow-sm transition-all group relative flex-shrink-0"
                         title="Click to view large image"
                       >
                         <img
@@ -603,7 +604,7 @@ export default function AdminOrders() {
                           onError={handleImageError}
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 flex items-center justify-center transition-colors">
-                          <span className="text-white opacity-0 group-hover:opacity-100 text-xs font-bold">🔍</span>
+                          <span className="text-white opacity-0 group-hover:opacity-100 text-[10px] font-bold">🔍</span>
                         </div>
                       </div>
                     ))}
