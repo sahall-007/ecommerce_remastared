@@ -46,19 +46,19 @@ export default function WishlistItem({ item }) {
         <img
           src={imageUrl}
           alt={product.name}
-          className="w-full h-40 object-contain p-2 bg-gray-50 group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-40 object-contain p-2 bg-gray-950 border-b border-gray-800 group-hover:scale-105 transition-transform duration-300"
           onError={handleImageError}
         />
       </div>
       <div className="p-4">
-        <p className="text-xs text-blue-500 font-medium">{product.brand}</p>
+        <p className="text-xs text-blue-400 font-medium">{product.brand}</p>
         <h3
           onClick={() => navigate(`/products/${product._id}`)}
-          className="text-sm font-semibold text-gray-900 mt-1 line-clamp-2 cursor-pointer hover:text-blue-600"
+          className="text-sm font-semibold text-white mt-1 line-clamp-2 cursor-pointer hover:text-blue-400 transition-colors"
         >
           {product.name}
         </h3>
-        <p className="text-base font-bold text-gray-900 mt-2">{formatPrice(product.basePrice)}</p>
+        <p className="text-base font-bold text-white mt-2">{formatPrice(product.basePrice)}</p>
         <div className="flex space-x-2 mt-3">
           <button
             onClick={handleMoveToCart}
@@ -68,7 +68,7 @@ export default function WishlistItem({ item }) {
           </button>
           <button
             onClick={handleRemove}
-            className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+            className="p-1.5 text-red-400 hover:bg-red-950/40 rounded-lg transition-colors border border-transparent hover:border-red-800/50"
             title="Remove"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

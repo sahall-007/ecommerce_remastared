@@ -67,8 +67,8 @@ export default function AdminUsers() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-white">User Management</h1>
+          <p className="text-sm text-gray-400 mt-0.5">
             View registered users and manage active/blocked access. ({total} total)
           </p>
         </div>
@@ -78,12 +78,12 @@ export default function AdminUsers() {
         {loading && users.length === 0 ? (
           <div className="p-12"><PageLoader /></div>
         ) : users.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">No users found.</div>
+          <div className="p-12 text-center text-gray-400">No users found.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <tr className="bg-gray-800/60 border-b border-gray-800 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   <th className="py-3 px-6">Name</th>
                   <th className="py-3 px-6">Email</th>
                   <th className="py-3 px-6">Role</th>
@@ -92,28 +92,28 @@ export default function AdminUsers() {
                   <th className="py-3 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-sm">
+              <tbody className="divide-y divide-gray-800 text-sm">
                 {users.map((u) => {
                   const isBlocked = !!u.isBlocked;
                   const isOperating = actionLoadingId === u._id;
 
                   return (
-                    <tr key={u._id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="py-3.5 px-6 font-medium text-gray-900 whitespace-nowrap">
+                    <tr key={u._id} className="hover:bg-gray-850 transition-colors">
+                      <td className="py-3.5 px-6 font-medium text-white whitespace-nowrap">
                         <div className="flex items-center space-x-2">
-                          <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+                          <div className="w-7 h-7 rounded-full bg-blue-950/70 text-blue-300 border border-blue-800/60 flex items-center justify-center font-bold text-xs">
                             {u.name?.[0]?.toUpperCase() || 'U'}
                           </div>
                           <span>{u.name}</span>
                         </div>
                       </td>
-                      <td className="py-3.5 px-6 text-gray-600">{u.email}</td>
+                      <td className="py-3.5 px-6 text-gray-300">{u.email}</td>
                       <td className="py-3.5 px-6">
                         <span
                           className={`badge uppercase text-[10px] font-bold ${
                             u.role === 'admin'
-                              ? 'bg-purple-100 text-purple-700'
-                              : 'bg-gray-100 text-gray-600'
+                              ? 'bg-purple-950/70 text-purple-300 border border-purple-800/60'
+                              : 'bg-gray-800 text-gray-300 border border-gray-700'
                           }`}
                         >
                           {u.role || 'user'}
@@ -123,27 +123,27 @@ export default function AdminUsers() {
                         <span
                           className={`badge font-medium ${
                             isBlocked
-                              ? 'bg-red-100 text-red-800'
-                              : 'bg-green-100 text-green-800'
+                              ? 'bg-red-950/70 text-red-300 border border-red-800/60'
+                              : 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60'
                           }`}
                         >
                           {isBlocked ? 'Blocked' : 'Active'}
                         </span>
                       </td>
-                      <td className="py-3.5 px-6 text-gray-500 text-xs">
+                      <td className="py-3.5 px-6 text-gray-400 text-xs">
                         {formatDate(u.createdAt)}
                       </td>
                       <td className="py-3.5 px-6 text-right">
                         {u.role === 'admin' ? (
-                          <span className="text-xs text-gray-400 italic">Protected</span>
+                          <span className="text-xs text-gray-500 italic">Protected</span>
                         ) : (
                           <button
                             onClick={() => handleOpenConfirm(u)}
                             disabled={isOperating}
                             className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50 ${
                               isBlocked
-                                ? 'bg-green-500 hover:bg-green-600 text-white'
-                                : 'bg-red-500 hover:bg-red-600 text-white'
+                                ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
+                                : 'bg-red-700 hover:bg-red-600 text-white'
                             }`}
                           >
                             {isOperating

@@ -139,50 +139,50 @@ export default function Checkout() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-8">Checkout</h1>
+      <h1 className="text-2xl font-bold text-white mb-8">Checkout</h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Product Summary */}
         <div className="lg:col-span-5 order-2 lg:order-1">
           <div className="card p-6 sticky top-24">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+            <h2 className="text-lg font-semibold text-white mb-4">Order Summary</h2>
 
-            <div className="divide-y divide-gray-100 max-h-80 overflow-y-auto mb-4 pr-1">
+            <div className="divide-y divide-gray-800 max-h-80 overflow-y-auto mb-4 pr-1 scrollbar-thin">
               {items.map((item, idx) => (
                 <div key={idx} className="flex items-center space-x-3 py-3">
                   <img
                     src={item.product?.images?.[0] || 'https://via.placeholder.com/60x60'}
                     alt={item.product?.name}
-                    className="w-14 h-14 rounded-lg object-cover flex-shrink-0"
+                    className="w-14 h-14 rounded-lg object-contain bg-gray-950 border border-gray-800 p-0.5 flex-shrink-0"
                     onError={(e) => { e.target.src = 'https://via.placeholder.com/60x60'; }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className="text-sm font-medium text-white truncate">
                       {item.product?.name || 'Product'}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-400">
                       {item.variantName} × {item.quantity}
                     </p>
                   </div>
-                  <span className="text-sm font-semibold text-gray-900 flex-shrink-0">
+                  <span className="text-sm font-semibold text-white flex-shrink-0">
                     {formatPrice(item.variantPrice * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-gray-200 pt-4 text-sm">
-              <div className="flex justify-between text-gray-600">
+            <div className="space-y-2 border-t border-gray-800 pt-4 text-sm">
+              <div className="flex justify-between text-gray-400">
                 <span>Subtotal</span>
-                <span>{formatPrice(subtotal)}</span>
+                <span className="text-gray-200">{formatPrice(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-gray-400">
                 <span>Delivery Charge</span>
-                <span>{formatPrice(DELIVERY_CHARGE)}</span>
+                <span className="text-gray-200">{formatPrice(DELIVERY_CHARGE)}</span>
               </div>
-              <div className="border-t border-gray-200 pt-2 flex justify-between font-bold text-base text-gray-900">
+              <div className="border-t border-gray-800 pt-2 flex justify-between font-bold text-base text-white">
                 <span>Grand Total</span>
-                <span className="text-blue-600">{formatPrice(grandTotal)}</span>
+                <span className="text-blue-400">{formatPrice(grandTotal)}</span>
               </div>
             </div>
           </div>
@@ -193,7 +193,7 @@ export default function Checkout() {
           {/* Shipping Address */}
           <div className="card p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-900">1. Delivery Address</h2>
+              <h2 className="text-lg font-semibold text-white">1. Delivery Address</h2>
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(true)}
@@ -204,8 +204,8 @@ export default function Checkout() {
             </div>
 
             {addresses.length === 0 ? (
-              <div className="text-center py-6 border border-dashed border-gray-300 rounded-xl">
-                <p className="text-sm text-gray-500 mb-2">No addresses saved yet</p>
+              <div className="text-center py-6 border border-dashed border-gray-700 rounded-xl">
+                <p className="text-sm text-gray-400 mb-2">No addresses saved yet</p>
                 <button
                   type="button"
                   onClick={() => setAddressModalOpen(true)}
@@ -221,8 +221,8 @@ export default function Checkout() {
                     key={addr._id || idx}
                     className={`block p-4 rounded-xl border cursor-pointer transition-all ${
                       selectedAddressIndex === idx
-                        ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500'
-                        : 'border-gray-200 hover:border-gray-300'
+                        ? 'border-blue-500 bg-blue-950/30 ring-1 ring-blue-500'
+                        : 'border-gray-800 bg-gray-900/60 hover:border-gray-700'
                     }`}
                   >
                     <div className="flex items-start">
@@ -231,14 +231,14 @@ export default function Checkout() {
                         name="address"
                         checked={selectedAddressIndex === idx}
                         onChange={() => setSelectedAddressIndex(idx)}
-                        className="mt-1 w-4 h-4 text-blue-600"
+                        className="mt-1 w-4 h-4 text-blue-600 bg-gray-850 border-gray-700"
                       />
                       <div className="ml-3">
-                        <span className="badge bg-gray-200 text-gray-800 font-semibold mb-1 uppercase text-xs">
+                        <span className="badge bg-gray-800 text-gray-300 border border-gray-700 font-semibold mb-1 uppercase text-xs">
                           {addr.label}
                         </span>
-                        <p className="text-sm font-medium text-gray-900 mt-1">{addr.street}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-sm font-medium text-white mt-1">{addr.street}</p>
+                        <p className="text-xs text-gray-400">
                           {addr.city}, {addr.state} - {addr.pincode}
                         </p>
                       </div>
@@ -251,14 +251,14 @@ export default function Checkout() {
 
           {/* Payment Method */}
           <div className="card p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">2. Payment Method</h2>
+            <h2 className="text-lg font-semibold text-white mb-4">2. Payment Method</h2>
 
             <div className="space-y-3">
               <label
                 className={`block p-4 rounded-xl border cursor-pointer transition-all ${
                   paymentMethod === 'cod'
-                    ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'border-blue-500 bg-blue-950/30 ring-1 ring-blue-500'
+                    : 'border-gray-800 bg-gray-900/60 hover:border-gray-700'
                 }`}
               >
                 <div className="flex items-center">
@@ -268,11 +268,11 @@ export default function Checkout() {
                     value="cod"
                     checked={paymentMethod === 'cod'}
                     onChange={() => setPaymentMethod('cod')}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 text-blue-600 bg-gray-850 border-gray-700"
                   />
                   <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-900">Cash on Delivery</p>
-                    <p className="text-xs text-gray-500">Pay when your order is delivered</p>
+                    <p className="text-sm font-medium text-white">Cash on Delivery</p>
+                    <p className="text-xs text-gray-400">Pay when your order is delivered</p>
                   </div>
                 </div>
               </label>
@@ -280,8 +280,8 @@ export default function Checkout() {
               <label
                 className={`block p-4 rounded-xl border cursor-pointer transition-all ${
                   paymentMethod === 'wallet'
-                    ? 'border-blue-500 bg-blue-50/40 ring-1 ring-blue-500'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'border-blue-500 bg-blue-950/30 ring-1 ring-blue-500'
+                    : 'border-gray-800 bg-gray-900/60 hover:border-gray-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -292,23 +292,23 @@ export default function Checkout() {
                       value="wallet"
                       checked={paymentMethod === 'wallet'}
                       onChange={() => setPaymentMethod('wallet')}
-                      className="w-4 h-4 text-blue-600"
+                      className="w-4 h-4 text-blue-600 bg-gray-850 border-gray-700"
                     />
                     <div className="ml-3">
-                      <p className="text-sm font-medium text-gray-900">Pay from Wallet</p>
-                      <p className="text-xs text-gray-500">
-                        Available Balance: <strong className="text-blue-600">{formatPrice(walletBalance)}</strong>
+                      <p className="text-sm font-medium text-white">Pay from Wallet</p>
+                      <p className="text-xs text-gray-400">
+                        Available Balance: <strong className="text-blue-400">{formatPrice(walletBalance)}</strong>
                       </p>
                     </div>
                   </div>
                   {walletBalance < grandTotal && paymentMethod === 'wallet' && (
-                    <span className="badge bg-red-100 text-red-700 text-xs">Insufficient</span>
+                    <span className="badge bg-red-950/70 text-red-300 border border-red-800/60 text-xs">Insufficient</span>
                   )}
                 </div>
               </label>
 
               {paymentMethod === 'wallet' && walletBalance < grandTotal && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
+                <div className="p-3 bg-red-950/40 border border-red-800/60 rounded-lg text-xs text-red-300">
                   ⚠️ Your wallet balance ({formatPrice(walletBalance)}) is lower than total ({formatPrice(grandTotal)}). Please choose Cash on Delivery.
                 </div>
               )}

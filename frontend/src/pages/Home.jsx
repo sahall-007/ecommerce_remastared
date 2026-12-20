@@ -24,12 +24,12 @@ export default function Home() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-blue-600 via-blue-500 to-indigo-600 text-white py-16 px-4">
+      <section className="bg-gradient-to-br from-blue-950 via-slate-900 to-indigo-950 text-white py-16 px-4 border-b border-gray-800">
         <div className="max-w-5xl mx-auto text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 text-white">
             Next-Gen Mobiles & Laptops
           </h1>
-          <p className="text-lg sm:text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg sm:text-xl text-blue-200/90 mb-8 max-w-2xl mx-auto">
             Discover flagship smartphones and high-performance laptops at unbeatable prices with fast delivery.
           </p>
           <div className="flex justify-center mb-6">
@@ -38,13 +38,13 @@ export default function Home() {
           <div className="flex justify-center gap-4">
             <Link
               to="/products?category=Mobile"
-              className="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
+              className="bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
             >
               Shop Mobiles
             </Link>
             <Link
               to="/products?category=Laptop"
-              className="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
+              className="bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-sm text-white font-medium px-5 py-2.5 rounded-xl transition-colors"
             >
               Shop Laptops
             </Link>
@@ -56,22 +56,22 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Featured Products</h2>
-            <p className="text-sm text-gray-500 mt-1">Handpicked tech for you</p>
+            <h2 className="text-2xl font-bold text-white">Featured Products</h2>
+            <p className="text-sm text-gray-400 mt-1">Handpicked tech for you</p>
           </div>
-          <Link to="/products" className="btn-primary text-sm">
-            Explore More →
+          <Link to="/products" className="text-blue-400 hover:text-blue-300 font-medium text-sm transition-colors">
+            View All →
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {Array.from({ length: 8 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
           </div>
         ) : error ? (
-          <div className="text-center py-12 text-red-500">{error}</div>
+          <div className="text-center py-12 text-red-400">{error}</div>
         ) : (
           <ProductGrid products={products} />
         )}

@@ -38,16 +38,16 @@ export default function ProductCard({ product }) {
         toast.custom((t) => (
           <div
             onClick={() => { navigate('/wishlist'); toast.dismiss(t.id); }}
-            className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-xs w-full bg-white shadow-lg rounded-xl pointer-events-auto flex items-center p-3 border border-gray-100 cursor-pointer`}
+            className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-xs w-full bg-[#111827] shadow-2xl rounded-xl pointer-events-auto flex items-center p-3 border border-gray-800 cursor-pointer text-gray-100`}
           >
             <img
               src={imageUrl}
               alt={product.name}
-              className="w-10 h-10 rounded-lg object-cover flex-shrink-0"
+              className="w-10 h-10 rounded-lg object-cover flex-shrink-0 bg-gray-950"
             />
             <div className="ml-3 flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">{product.name}</p>
-              <p className="text-xs text-pink-500">Added to Wishlist ♥</p>
+              <p className="text-sm font-medium text-white truncate">{product.name}</p>
+              <p className="text-xs text-pink-400">Added to Wishlist ♥</p>
             </div>
           </div>
         ), { duration: 3000, position: 'top-right' });
@@ -99,7 +99,7 @@ export default function ProductCard({ product }) {
         {/* Wishlist heart */}
         <button
           onClick={handleWishlist}
-          className={`absolute top-2 right-2 p-1.5 bg-white/90 rounded-full shadow-sm hover:scale-110 transition-all duration-200 ${heartAnimating ? 'scale-125' : ''}`}
+          className={`absolute top-2 right-2 p-1.5 bg-gray-900/80 backdrop-blur-xs border border-gray-700/80 rounded-full shadow-sm hover:scale-110 transition-all duration-200 ${heartAnimating ? 'scale-125' : ''}`}
         >
           <svg
             className={`w-5 h-5 transition-colors duration-200 ${inWishlist ? 'fill-red-500 text-red-500' : 'fill-none text-gray-400'}`}
@@ -113,14 +113,14 @@ export default function ProductCard({ product }) {
 
       {/* Info */}
       <div className="p-4">
-        <p className="text-xs text-blue-500 font-medium uppercase tracking-wide">{product.brand}</p>
-        <h3 className="text-sm font-semibold text-gray-900 mt-1 line-clamp-2">{product.name}</h3>
+        <p className="text-xs text-blue-400 font-medium uppercase tracking-wide">{product.brand}</p>
+        <h3 className="text-sm font-semibold text-white mt-1 line-clamp-2">{product.name}</h3>
         <div className="flex items-center justify-between mt-3">
-          <span className="text-lg font-bold text-gray-900">{formatPrice(product.basePrice)}</span>
+          <span className="text-lg font-bold text-white">{formatPrice(product.basePrice)}</span>
           <button
             onClick={handleAddToCart}
             disabled={cartLoading}
-            className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 shadow-sm"
             title="Add to Cart"
           >
             {cartLoading ? (

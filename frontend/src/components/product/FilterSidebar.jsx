@@ -43,14 +43,14 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
     <aside className="w-64 flex-shrink-0">
       <div className="card p-5 sticky top-24">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-gray-900">Filters</h2>
-          <button onClick={onClear} className="text-xs text-blue-500 hover:underline">Clear All</button>
+          <h2 className="font-semibold text-white">Filters</h2>
+          <button onClick={onClear} className="text-xs text-blue-400 hover:underline">Clear All</button>
         </div>
 
         {/* Category */}
         {categories.length > 0 && (
           <div className="mb-5">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">Category</h3>
+            <h3 className="text-sm font-medium text-gray-300 mb-2">Category</h3>
             {categories.map((c) => {
               const cat = typeof c === 'object' ? c.name : c;
               return (
@@ -59,9 +59,9 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
                     type="checkbox"
                     checked={(filters.categories || []).includes(cat)}
                     onChange={() => handleCategory(cat)}
-                    className="w-4 h-4 text-blue-500 rounded"
+                    className="w-4 h-4 text-blue-600 rounded bg-gray-800 border-gray-700"
                   />
-                  <span className="text-sm capitalize text-gray-600">{cat}</span>
+                  <span className="text-sm capitalize text-gray-300">{cat}</span>
                 </label>
               );
             })}
@@ -71,7 +71,7 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
         {/* Brand */}
         {brands.length > 0 && (
           <div className="mb-5">
-            <h3 className="text-sm font-medium text-gray-700 mb-2">Brand</h3>
+            <h3 className="text-sm font-medium text-gray-300 mb-2">Brand</h3>
             {brands.map((b, idx) => {
               const brand = typeof b === 'object' && b ? b.name : b;
               if (!brand) return null;
@@ -81,9 +81,9 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
                     type="checkbox"
                     checked={(filters.brands || []).includes(brand)}
                     onChange={() => handleBrand(brand)}
-                    className="w-4 h-4 text-blue-500 rounded"
+                    className="w-4 h-4 text-blue-600 rounded bg-gray-800 border-gray-700"
                   />
-                  <span className="text-sm text-gray-600">{brand}</span>
+                  <span className="text-sm text-gray-300">{brand}</span>
                 </label>
               );
             })}
@@ -92,7 +92,7 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
 
         {/* Sort */}
         <div className="mb-5">
-          <h3 className="text-sm font-medium text-gray-700 mb-2">Sort By</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-2">Sort By</h3>
           {SORT_OPTIONS.map((opt) => (
             <label key={opt.value} className="flex items-center space-x-2 py-1 cursor-pointer">
               <input
@@ -101,16 +101,16 @@ export default function FilterSidebar({ filters, brands = [], categories = [], o
                 value={opt.value}
                 checked={filters.sort === opt.value}
                 onChange={() => handleSort(opt.value)}
-                className="w-4 h-4 text-blue-500"
+                className="w-4 h-4 text-blue-600 bg-gray-800 border-gray-700"
               />
-              <span className="text-sm text-gray-600">{opt.label}</span>
+              <span className="text-sm text-gray-300">{opt.label}</span>
             </label>
           ))}
         </div>
 
         {/* Price range */}
         <div className="mb-5">
-          <h3 className="text-sm font-medium text-gray-700 mb-2">Price Range (₹)</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-2">Price Range (₹)</h3>
           <div className="flex space-x-2">
             <input
               type="number"

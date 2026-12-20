@@ -36,20 +36,20 @@ export default function ConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-black/75 backdrop-blur-xs transition-opacity"
         onClick={loading ? undefined : onClose}
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full border border-gray-100 p-6 z-10 animate-in fade-in zoom-in-95 duration-150">
+      <div className="relative bg-[#111827] rounded-2xl shadow-2xl max-w-md w-full border border-gray-800 p-6 z-10 animate-in fade-in zoom-in-95 duration-150 text-gray-100">
         <div className="flex items-start space-x-4">
           <div
             className={`w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 ${
               isDanger
-                ? 'bg-red-100 text-red-600'
+                ? 'bg-red-950/60 text-red-400 border border-red-800/50'
                 : isWarning
-                ? 'bg-amber-100 text-amber-600'
-                : 'bg-blue-100 text-blue-600'
+                ? 'bg-amber-950/60 text-amber-400 border border-amber-800/50'
+                : 'bg-blue-950/60 text-blue-400 border border-blue-800/50'
             }`}
           >
             {isDanger ? (
@@ -83,17 +83,17 @@ export default function ConfirmModal({
           </div>
 
           <div className="flex-1 min-w-0">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">{title}</h3>
-            <p className="text-sm text-gray-600 leading-relaxed">{message}</p>
+            <h3 className="text-lg font-bold text-white mb-1">{title}</h3>
+            <p className="text-sm text-gray-300 leading-relaxed">{message}</p>
           </div>
         </div>
 
-        <div className="flex items-center justify-end space-x-3 mt-6 pt-4 border-t border-gray-100">
+        <div className="flex items-center justify-end space-x-3 mt-6 pt-4 border-t border-gray-800">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl border border-gray-700 bg-gray-800 text-gray-300 hover:bg-gray-700 hover:text-white text-sm font-semibold transition-colors disabled:opacity-50"
           >
             {cancelText}
           </button>
@@ -101,11 +101,11 @@ export default function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-xs transition-colors disabled:opacity-50 flex items-center space-x-1.5 ${
+            className={`px-4 py-2.5 rounded-xl text-white text-sm font-semibold shadow-md transition-colors disabled:opacity-50 flex items-center space-x-1.5 ${
               isDanger
-                ? 'bg-red-600 hover:bg-red-700'
+                ? 'bg-red-700 hover:bg-red-800'
                 : isWarning
-                ? 'bg-amber-600 hover:bg-amber-700'
+                ? 'bg-amber-700 hover:bg-amber-800'
                 : 'bg-blue-600 hover:bg-blue-700'
             }`}
           >
@@ -119,4 +119,3 @@ export default function ConfirmModal({
     </div>
   );
 }
-

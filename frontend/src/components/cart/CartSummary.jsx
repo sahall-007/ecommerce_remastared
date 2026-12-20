@@ -9,19 +9,19 @@ export default function CartSummary({ subtotal }) {
 
   return (
     <div className="card p-5">
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+      <h2 className="text-lg font-semibold text-white mb-4">Order Summary</h2>
       <div className="space-y-3">
         <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Subtotal</span>
-          <span className="font-medium">{formatPrice(subtotal)}</span>
+          <span className="text-gray-400">Subtotal</span>
+          <span className="font-medium text-gray-200">{formatPrice(subtotal)}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Delivery</span>
-          <span className="font-medium">{formatPrice(DELIVERY_CHARGE)}</span>
+          <span className="text-gray-400">Delivery</span>
+          <span className="font-medium text-gray-200">{formatPrice(DELIVERY_CHARGE)}</span>
         </div>
-        <div className="border-t border-gray-200 pt-3 flex justify-between">
-          <span className="font-semibold text-gray-900">Grand Total</span>
-          <span className="font-bold text-lg text-blue-600">{formatPrice(grandTotal)}</span>
+        <div className="border-t border-gray-800 pt-3 flex justify-between">
+          <span className="font-semibold text-white">Grand Total</span>
+          <span className="font-bold text-lg text-blue-400">{formatPrice(grandTotal)}</span>
         </div>
       </div>
       <button

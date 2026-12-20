@@ -1,6 +1,8 @@
 const User = require('../models/User');
 
-const findByEmail = (email) => User.findOne({ email }).select('+password');
+const findByEmail = (email) =>
+  User.findOne({ email, authProvider: { $ne: 'github' } }).select('+password');
+const findByGithubId = (githubId) => User.findOne({ githubId });
 const findById = (id) => User.findById(id);
 const findByIdWithPassword = (id) => User.findById(id).select('+password');
 const createUser = (data) => User.create(data);
@@ -17,6 +19,7 @@ const countUsers = (filter = {}) => User.countDocuments(filter);
 
 module.exports = {
   findByEmail,
+  findByGithubId,
   findById,
   findByIdWithPassword,
   createUser,

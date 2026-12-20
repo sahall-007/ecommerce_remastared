@@ -31,18 +31,18 @@ export default function Wallet() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">My Wallet</h1>
+      <h1 className="text-2xl font-bold text-white mb-6">My Wallet</h1>
 
       {/* Balance Card */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white shadow-lg mb-8">
+      <div className="bg-gradient-to-r from-blue-950 via-blue-900 to-indigo-950 border border-gray-800 rounded-2xl p-8 text-white shadow-xl mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="text-blue-100 text-sm font-medium uppercase tracking-wider">
+            <p className="text-blue-200 text-sm font-medium uppercase tracking-wider">
               Available Wallet Balance
             </p>
-            <p className="text-4xl sm:text-5xl font-extrabold mt-2">{formatPrice(balance)}</p>
+            <p className="text-4xl sm:text-5xl font-extrabold mt-2 text-white">{formatPrice(balance)}</p>
           </div>
-          <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 text-xs text-blue-50 max-w-xs">
+          <div className="bg-white/10 border border-white/10 backdrop-blur-sm rounded-xl p-4 text-xs text-blue-100 max-w-xs">
             Refunds for returned or cancelled prepaid orders are automatically credited to your wallet for instant checkout.
           </div>
         </div>
@@ -50,22 +50,22 @@ export default function Wallet() {
 
       {/* Transactions Table */}
       <div className="card overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900">Transaction History</h2>
+        <div className="px-6 py-4 border-b border-gray-800">
+          <h2 className="text-lg font-semibold text-white">Transaction History</h2>
         </div>
 
         {error ? (
-          <div className="p-8 text-center text-red-500">{error}</div>
+          <div className="p-8 text-center text-red-400">{error}</div>
         ) : transactions.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            <p className="text-base font-medium">No transactions yet</p>
+          <div className="p-12 text-center text-gray-400">
+            <p className="text-base font-medium text-gray-300">No transactions yet</p>
             <p className="text-sm mt-1">Your wallet credits and debits will appear here.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <tr className="bg-gray-800/60 border-b border-gray-800 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   <th className="py-3 px-6">Date</th>
                   <th className="py-3 px-6">Description</th>
                   <th className="py-3 px-6">Order ID</th>
@@ -73,22 +73,22 @@ export default function Wallet() {
                   <th className="py-3 px-6 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-sm">
+              <tbody className="divide-y divide-gray-800 text-sm">
                 {transactions.map((tx) => {
                   const isCredit = tx.type === 'credit';
                   return (
-                    <tr key={tx._id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="py-3.5 px-6 text-gray-500 whitespace-nowrap">
+                    <tr key={tx._id} className="hover:bg-gray-850 transition-colors">
+                      <td className="py-3.5 px-6 text-gray-400 whitespace-nowrap">
                         {formatDateTime(tx.createdAt)}
                       </td>
-                      <td className="py-3.5 px-6 text-gray-900 font-medium">
+                      <td className="py-3.5 px-6 text-white font-medium">
                         {tx.description}
                       </td>
-                      <td className="py-3.5 px-6 text-gray-500">
+                      <td className="py-3.5 px-6 text-gray-400">
                         {tx.orderId ? (
                           <Link
                             to={`/orders/${tx.orderId}`}
-                            className="text-blue-600 hover:underline font-mono text-xs"
+                            className="text-blue-400 hover:underline font-mono text-xs"
                           >
                             {String(tx.orderId).slice(-8)}
                           </Link>
@@ -100,8 +100,8 @@ export default function Wallet() {
                         <span
                           className={`badge capitalize ${
                             isCredit
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-red-100 text-red-800'
+                              ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60'
+                              : 'bg-red-950/70 text-red-300 border border-red-800/60'
                           }`}
                         >
                           {tx.type}
@@ -109,7 +109,7 @@ export default function Wallet() {
                       </td>
                       <td
                         className={`py-3.5 px-6 text-right font-bold whitespace-nowrap ${
-                          isCredit ? 'text-green-600' : 'text-red-600'
+                          isCredit ? 'text-emerald-400' : 'text-red-400'
                         }`}
                       >
                         {isCredit ? '+' : '-'}

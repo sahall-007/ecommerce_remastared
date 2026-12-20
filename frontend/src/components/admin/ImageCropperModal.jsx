@@ -6,11 +6,11 @@ export default function ImageCropperModal({
   onClose,
   imageSrc,
   onCropComplete,
+  onRemove,
 }) {
   const [crop, setCrop] = useState({ x: 10, y: 10, width: 80, height: 80 }); // percentage
   const [activeHandle, setActiveHandle] = useState(null); // 'move' | 'n' | 's' | 'e' | 'w' | 'nw' | 'ne' | 'sw' | 'se'
   const [dragStart, setDragStart] = useState({ mouseX: 0, mouseY: 0, crop: null });
-  const [aspectMode, setAspectMode] = useState('free'); // 'free' | '1:1' | '16:9' | '4:3'
 
   const imageRef = useRef(null);
   const containerRef = useRef(null);
@@ -76,19 +76,6 @@ export default function ImageCropperModal({
           newY = start.y + clampedDeltaY;
           newHeight = start.height - clampedDeltaY;
         }
-
-        // Locked aspect ratio adjustments if selected
-        if (aspectMode === '1:1') {
-          if (activeHandle === 'e' || activeHandle === 'w') {
-            newHeight = Math.min(newWidth, 100 - newY);
-          } else if (activeHandle === 'n' || activeHandle === 's') {
-            newWidth = Math.min(newHeight, 100 - newX);
-          } else {
-            const side = Math.min(newWidth, newHeight);
-            newWidth = side;
-            newHeight = side;
-          }
-        }
       }
 
       setCrop({
@@ -98,7 +85,7 @@ export default function ImageCropperModal({
         height: Math.round(newHeight * 10) / 10,
       });
     },
-    [activeHandle, dragStart, aspectMode]
+    [activeHandle, dragStart]
   );
 
   const onMouseUp = useCallback(() => {
@@ -159,52 +146,8 @@ export default function ImageCropperModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Crop & Resize Image" size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Crop Image" size="lg">
       <div className="space-y-4">
-        {/* Controls Bar: Aspect Modes & Reset */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-gray-50 p-2.5 rounded-lg border border-gray-100">
-          <div className="flex items-center space-x-2">
-            <span className="text-gray-500 font-medium">Aspect Ratio:</span>
-            {[
-              { id: 'free', label: 'Freeform' },
-              { id: '1:1', label: '1:1 Square' },
-            ].map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => {
-                  setAspectMode(mode.id);
-                  if (mode.id === '1:1') {
-                    setCrop((prev) => ({
-                      ...prev,
-                      height: Math.min(prev.width, 100 - prev.y),
-                    }));
-                  }
-                }}
-                className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${aspectMode === mode.id
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
-                  }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center space-x-2 text-gray-600">
-            <span className="text-[11px] font-mono bg-white px-2 py-0.5 rounded border border-gray-200">
-              {Math.round(crop.width)}% × {Math.round(crop.height)}%
-            </span>
-            <button
-              type="button"
-              onClick={() => setCrop({ x: 5, y: 5, width: 90, height: 90 })}
-              className="text-[11px] text-blue-600 hover:underline font-medium"
-            >
-              Reset Box
-            </button>
-          </div>
-        </div>
-
         {/* Workspace: Image and Freeform Crop Outline */}
         <div className="w-full bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center p-3 select-none min-h-[360px]">
           <div
@@ -214,6 +157,7 @@ export default function ImageCropperModal({
             <img
               ref={imageRef}
               src={imageSrc}
+              crossOrigin="anonymous"
               alt="Source for cropping"
               className="max-h-[440px] max-w-full block object-contain pointer-events-none"
             />
@@ -299,7 +243,19 @@ export default function ImageCropperModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="flex space-x-3 pt-2">
+        <div className="flex flex-wrap gap-3 pt-2">
+          {onRemove && (
+            <button
+              type="button"
+              onClick={() => {
+                onRemove();
+                onClose();
+              }}
+              className="px-4 py-2 rounded-lg text-sm font-medium bg-red-950/60 hover:bg-red-900/70 text-red-300 border border-red-800/70 transition-colors"
+            >
+              Remove Photo
+            </button>
+          )}
           <button type="button" onClick={onClose} className="btn-secondary flex-1">
             Cancel
           </button>

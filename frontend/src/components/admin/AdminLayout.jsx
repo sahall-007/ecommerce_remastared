@@ -80,14 +80,14 @@ export default function AdminLayout() {
   ];
 
   return (
-    <div className="h-screen bg-gray-100 flex flex-col md:flex-row overflow-hidden">
+    <div className="h-screen bg-[#0b0f19] text-gray-100 flex flex-col md:flex-row overflow-hidden">
       {/* Sidebar: Fixed & stationary in place */}
-      <aside className="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col justify-between flex-shrink-0 md:h-screen md:sticky md:top-0 overflow-y-auto z-30 shadow-xl">
+      <aside className="w-full md:w-64 bg-[#0e1422] border-r border-gray-800/80 text-gray-200 flex flex-col justify-between flex-shrink-0 md:h-screen md:sticky md:top-0 overflow-y-auto z-30 shadow-xl">
         <div>
           {/* Logo & Brand */}
-          <div className="h-16 flex items-center px-6 bg-slate-950/40 border-b border-slate-800 flex-shrink-0">
+          <div className="h-16 flex items-center px-6 bg-black/40 border-b border-gray-800 flex-shrink-0">
             <Link to="/admin/dashboard" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-xs">
                 A
               </div>
               <span className="font-bold text-lg text-white tracking-tight">Admin Console</span>
@@ -103,8 +103,8 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                      ? 'bg-blue-600 text-white shadow-sm font-semibold'
+                      : 'text-gray-400 hover:text-white hover:bg-gray-800/60'
                   }`
                 }
               >
@@ -116,10 +116,10 @@ export default function AdminLayout() {
         </div>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-800/80 space-y-2 flex-shrink-0">
+        <div className="p-4 border-t border-gray-800/80 space-y-2 flex-shrink-0">
           <Link
             to="/"
-            className="flex items-center w-full px-4 py-2 text-xs text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors"
+            className="flex items-center w-full px-4 py-2 text-xs text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors"
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -130,25 +130,25 @@ export default function AdminLayout() {
       </aside>
 
       {/* Main Content Area (Independently scrollable) */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto min-w-0">
+      <div className="flex-1 flex flex-col h-full overflow-y-auto min-w-0 bg-[#0b0f19]">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-20 flex-shrink-0 shadow-xs">
+        <header className="h-16 bg-[#111827] border-b border-gray-800 flex items-center justify-between px-6 sticky top-0 z-20 flex-shrink-0 shadow-sm">
           <div className="flex items-center space-x-3">
-            <span className="badge bg-purple-100 text-purple-700 uppercase font-semibold tracking-wider text-xs">
+            <span className="badge bg-purple-950/60 text-purple-300 border border-purple-800/50 uppercase font-semibold tracking-wider text-xs">
               Admin Portal
             </span>
           </div>
 
           <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2 text-sm text-gray-700">
-              <div className="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold text-xs">
+            <div className="flex items-center space-x-2 text-sm text-gray-200">
+              <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-xs">
                 {user?.name?.[0]?.toUpperCase() || 'A'}
               </div>
               <span className="font-medium hidden sm:inline">{user?.name}</span>
             </div>
             <button
               onClick={handleLogout}
-              className="text-xs text-red-600 hover:text-red-700 font-medium px-3 py-1.5 rounded-lg border border-red-200 hover:bg-red-50 transition-colors"
+              className="text-xs text-red-400 hover:text-red-300 font-medium px-3 py-1.5 rounded-lg border border-red-800/50 hover:bg-red-950/40 transition-colors"
             >
               Logout
             </button>

@@ -14,7 +14,14 @@ const getProfile = async (req, res, next) => {
 
 const updateProfile = async (req, res, next) => {
   try {
-    const user = await userService.updateProfile(req.user.userId, req.body);
+    if (req.is('multipart/form-data') && !req.file) {
+      return res.status(400).json({ success: false, message: 'No image file uploaded' });
+    }
+    const payload = { ...req.body };
+    if (req.file) {
+      payload.profileImage = `/uploads/${req.file.filename}`;
+    }
+    const user = await userService.updateProfile(req.user.userId, payload);
     sendSuccess(res, statusCodes.OK, messages.PROFILE_UPDATED, { user });
   } catch (err) {
     next(err);

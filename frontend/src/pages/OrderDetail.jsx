@@ -10,14 +10,14 @@ import { formatDate, formatDateTime } from '../utils/formatDate';
 import { formatPrice } from '../utils/formatPrice';
 
 const STATUS_BADGES = {
-  placed: 'bg-blue-100 text-blue-800',
-  processing: 'bg-yellow-100 text-yellow-800',
-  shipped: 'bg-purple-100 text-purple-800',
-  delivered: 'bg-green-100 text-green-800',
-  cancelled: 'bg-red-100 text-red-800',
-  return_requested: 'bg-orange-100 text-orange-800',
-  return_approved: 'bg-teal-100 text-teal-800',
-  return_rejected: 'bg-rose-100 text-rose-800',
+  placed: 'bg-blue-950/70 text-blue-300 border border-blue-800/60',
+  processing: 'bg-yellow-950/70 text-yellow-300 border border-yellow-800/60',
+  shipped: 'bg-purple-950/70 text-purple-300 border border-purple-800/60',
+  delivered: 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60',
+  cancelled: 'bg-red-950/70 text-red-300 border border-red-800/60',
+  return_requested: 'bg-orange-950/70 text-orange-300 border border-orange-800/60',
+  return_approved: 'bg-teal-950/70 text-teal-300 border border-teal-800/60',
+  return_rejected: 'bg-rose-950/70 text-rose-300 border border-rose-800/60',
 };
 
 export default function OrderDetail() {
@@ -66,21 +66,21 @@ export default function OrderDetail() {
         <div>
           <button
             onClick={() => navigate('/orders')}
-            className="text-xs text-blue-600 hover:underline mb-1 inline-flex items-center"
+            className="text-xs text-blue-400 hover:underline mb-1 inline-flex items-center"
           >
             ← Back to all orders
           </button>
           <div className="flex items-center space-x-3">
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-white">
               Order #{order.orderNumber}
             </h1>
             <span
-              className={`badge ${STATUS_BADGES[orderStatus] || 'bg-gray-100 text-gray-800'} text-xs uppercase font-semibold`}
+              className={`badge ${STATUS_BADGES[orderStatus] || 'bg-gray-800 text-gray-300 border border-gray-700'} text-xs uppercase font-semibold`}
             >
               {orderStatus?.replace('_', ' ')}
             </span>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             Placed on {formatDateTime(order.createdAt)}
           </p>
         </div>
@@ -108,7 +108,7 @@ export default function OrderDetail() {
           {orderStatus === 'return_rejected' && (
             <button
               onClick={() => setRejectionModalOpen(true)}
-              className="text-sm text-red-600 hover:text-red-800 underline font-medium"
+              className="text-sm text-red-400 hover:text-red-300 underline font-medium"
             >
               View Rejection Reason
             </button>
@@ -118,29 +118,29 @@ export default function OrderDetail() {
 
       {/* Return notice banner */}
       {orderStatus === 'return_approved' && (
-        <div className="mb-6 p-4 bg-teal-50 border border-teal-200 rounded-xl flex items-center space-x-3 text-teal-800 text-sm">
+        <div className="mb-6 p-4 bg-teal-950/50 border border-teal-800/60 rounded-xl flex items-center space-x-3 text-teal-300 text-sm">
           <span className="text-xl">✅</span>
           <div>
-            <p className="font-semibold">Return Approved</p>
-            <p className="text-xs text-teal-700">Refund has been credited to your ShopNow wallet balance.</p>
+            <p className="font-semibold text-teal-200">Return Approved</p>
+            <p className="text-xs text-teal-300/80">Refund has been credited to your ShopNow wallet balance.</p>
           </div>
         </div>
       )}
 
       {orderStatus === 'return_requested' && (
-        <div className="mb-6 p-4 bg-orange-50 border border-orange-200 rounded-xl flex items-center space-x-3 text-orange-800 text-sm">
+        <div className="mb-6 p-4 bg-orange-950/50 border border-orange-800/60 rounded-xl flex items-center space-x-3 text-orange-300 text-sm">
           <span className="text-xl">⏳</span>
           <div>
-            <p className="font-semibold">Return Requested</p>
-            <p className="text-xs text-orange-700">Your return request is currently under review by our admin team.</p>
+            <p className="font-semibold text-orange-200">Return Requested</p>
+            <p className="text-xs text-orange-300/80">Your return request is currently under review by our admin team.</p>
           </div>
         </div>
       )}
 
       {orderStatus === 'cancelled' && order.cancellationReason && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 text-sm">
-          <p className="font-semibold">Cancellation Reason:</p>
-          <p className="text-xs text-red-700 mt-1">{order.cancellationReason}</p>
+        <div className="mb-6 p-4 bg-red-950/50 border border-red-800/60 rounded-xl text-red-300 text-sm">
+          <p className="font-semibold text-red-200">Cancellation Reason:</p>
+          <p className="text-xs text-red-300/80 mt-1">{order.cancellationReason}</p>
         </div>
       )}
 
@@ -148,27 +148,27 @@ export default function OrderDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Ordered items */}
         <div className="lg:col-span-2 card p-6">
-          <h2 className="text-base font-semibold text-gray-900 mb-4">
+          <h2 className="text-base font-semibold text-white mb-4">
             Items in this Order ({items.length})
           </h2>
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-gray-800">
             {items.map((item, idx) => (
               <OrderItem key={idx} item={item} />
             ))}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-gray-100 space-y-2 text-sm">
-            <div className="flex justify-between text-gray-600">
+          <div className="mt-6 pt-4 border-t border-gray-800 space-y-2 text-sm">
+            <div className="flex justify-between text-gray-400">
               <span>Subtotal</span>
-              <span>{formatPrice(order.subtotal)}</span>
+              <span className="text-gray-200">{formatPrice(order.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-gray-600">
+            <div className="flex justify-between text-gray-400">
               <span>Delivery Charge</span>
-              <span>{formatPrice(order.deliveryCharge || 50)}</span>
+              <span className="text-gray-200">{formatPrice(order.deliveryCharge || 50)}</span>
             </div>
-            <div className="flex justify-between font-bold text-gray-900 text-base border-t border-gray-100 pt-2">
+            <div className="flex justify-between font-bold text-white text-base border-t border-gray-800 pt-2">
               <span>Grand Total</span>
-              <span className="text-blue-600">{formatPrice(order.grandTotal)}</span>
+              <span className="text-blue-400">{formatPrice(order.grandTotal)}</span>
             </div>
           </div>
         </div>
@@ -177,16 +177,16 @@ export default function OrderDetail() {
         <div className="space-y-6">
           {/* Shipping Address */}
           <div className="card p-5">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3 uppercase tracking-wider text-xs">
+            <h3 className="text-sm font-semibold text-gray-300 mb-3 uppercase tracking-wider text-xs">
               Shipping Address
             </h3>
             {shippingAddress ? (
-              <div className="text-sm text-gray-700 space-y-1">
-                <span className="badge bg-gray-100 text-gray-800 text-xs mb-1">
+              <div className="text-sm text-gray-300 space-y-1">
+                <span className="badge bg-gray-800 text-gray-300 border border-gray-700 text-xs mb-1">
                   {shippingAddress.label || 'Default'}
                 </span>
-                <p className="font-medium text-gray-900">{shippingAddress.street}</p>
-                <p className="text-gray-500">
+                <p className="font-medium text-white">{shippingAddress.street}</p>
+                <p className="text-gray-400">
                   {shippingAddress.city}, {shippingAddress.state} - {shippingAddress.pincode}
                 </p>
               </div>

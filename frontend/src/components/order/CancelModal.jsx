@@ -29,7 +29,7 @@ export default function CancelModal({ isOpen, onClose, orderId, onSuccess }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Cancel Order">
       <div className="space-y-4">
-        <p className="text-sm text-gray-600">Please tell us why you want to cancel this order.</p>
+        <p className="text-sm text-gray-300">Please tell us why you want to cancel this order.</p>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}

@@ -424,14 +424,14 @@ export default function ProductForm() {
         <div>
           <button
             onClick={() => navigate('/admin/products')}
-            className="text-xs text-blue-600 hover:underline mb-1 inline-flex items-center"
+            className="text-xs text-blue-400 hover:underline mb-1 inline-flex items-center"
           >
             ← Back to products catalog
           </button>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-white">
             {isEdit ? 'Edit Product & Variants' : 'Add New Product'}
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-400 mt-0.5">
             Set general details once, then add one or multiple variants with colors, specs, stocks, and photos.
           </p>
         </div>
@@ -440,13 +440,13 @@ export default function ProductForm() {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* ─── 1. General Information ────────────────────────────────────────── */}
         <div className="card p-6 space-y-4">
-          <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-gray-900">1. General Information</h2>
+          <div className="border-b border-gray-800 pb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-white">1. General Information</h2>
             <span className="text-xs text-gray-400">Shared across all variants</span>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Product Name</label>
             <input
               type="text"
               placeholder="e.g. iPhone 15 Pro, Samsung Galaxy S24, Dell XPS 15"
@@ -457,7 +457,7 @@ export default function ProductForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Description</label>
             <textarea
               rows={4}
               placeholder="Provide an overview of features, key specifications, camera setup, display details, warranty..."
@@ -472,12 +472,12 @@ export default function ProductForm() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-medium text-gray-700">Category</label>
-                <Link to="/admin/categories" className="text-xs text-blue-600 hover:underline">
+                <label className="block text-sm font-medium text-gray-300">Category</label>
+                <Link to="/admin/categories" className="text-xs text-blue-400 hover:underline">
                   + Manage Categories
                 </Link>
               </div>
-              <select {...register('category')} className="input-field bg-white">
+              <select {...register('category')} className="input-field bg-gray-900">
                 <option value="">
                   {categories.length > 0 ? 'Select Category' : '-- No categories found (create first) --'}
                 </option>
@@ -491,9 +491,9 @@ export default function ProductForm() {
                 })}
               </select>
               {categories.length === 0 ? (
-                <p className="text-xs text-amber-600 mt-1">
+                <p className="text-xs text-amber-400 mt-1">
                   No categories created yet.{' '}
-                  <Link to="/admin/categories" className="underline font-semibold hover:text-amber-700">
+                  <Link to="/admin/categories" className="underline font-semibold hover:text-amber-300">
                     + Create Category
                   </Link>
                 </p>
@@ -506,12 +506,12 @@ export default function ProductForm() {
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-medium text-gray-700">Brand</label>
-                <Link to="/admin/brands" className="text-xs text-blue-600 hover:underline">
+                <label className="block text-sm font-medium text-gray-300">Brand</label>
+                <Link to="/admin/brands" className="text-xs text-blue-400 hover:underline">
                   + Manage Brands
                 </Link>
               </div>
-              <select {...register('brand')} className="input-field bg-white">
+              <select {...register('brand')} className="input-field bg-gray-900">
                 <option value="">
                   {brands.length > 0 ? 'Select Brand' : '-- No brands found (create first) --'}
                 </option>
@@ -525,9 +525,9 @@ export default function ProductForm() {
                 })}
               </select>
               {brands.length === 0 ? (
-                <p className="text-xs text-amber-600 mt-1">
+                <p className="text-xs text-amber-400 mt-1">
                   No brands created yet.{' '}
-                  <Link to="/admin/brands" className="underline font-semibold hover:text-amber-700">
+                  <Link to="/admin/brands" className="underline font-semibold hover:text-amber-300">
                     + Create Brand
                   </Link>
                 </p>
@@ -542,8 +542,8 @@ export default function ProductForm() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900">2. Product Variants ({variants.length})</h2>
-              <p className="text-xs text-gray-500">
+              <h2 className="text-base font-bold text-white">2. Product Variants ({variants.length})</h2>
+              <p className="text-xs text-gray-400">
                 Each variant can have its own Color, Storage, Price, Stock, and Photos (up to 5).
               </p>
             </div>
@@ -560,17 +560,17 @@ export default function ProductForm() {
           {variants.map((v, vIndex) => (
             <div
               key={v.id || vIndex}
-              className="card p-6 border-2 border-gray-100 hover:border-blue-200 transition-colors space-y-4"
+              className="card p-6 border border-gray-800 hover:border-blue-500/60 transition-colors space-y-4"
             >
-              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+              <div className="flex items-center justify-between border-b border-gray-800 pb-3">
                 <div className="flex items-center space-x-2">
                   <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                     {vIndex + 1}
                   </span>
-                  <h3 className="font-semibold text-gray-900 text-sm">
+                  <h3 className="font-semibold text-white text-sm">
                     Variant #{vIndex + 1}{' '}
                     {v.color || v.storage ? (
-                      <span className="text-gray-500 font-normal">
+                      <span className="text-gray-400 font-normal">
                         ({[v.color, v.storage].filter(Boolean).join(' / ')})
                       </span>
                     ) : null}
@@ -581,7 +581,7 @@ export default function ProductForm() {
                   <button
                     type="button"
                     onClick={() => handleRemoveVariant(vIndex)}
-                    className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors font-medium"
+                    className="text-xs text-red-400 hover:text-red-300 hover:bg-red-950/60 px-2 py-1 rounded transition-colors font-medium"
                   >
                     🗑️ Remove Variant
                   </button>
@@ -591,8 +591,8 @@ export default function ProductForm() {
               {/* Variant Specs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Color <span className="text-red-500">*</span>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Color <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -604,8 +604,8 @@ export default function ProductForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Storage / Spec <span className="text-red-500">*</span>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Storage / Spec <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -617,8 +617,8 @@ export default function ProductForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Price (₹) <span className="text-red-500">*</span>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Price (₹) <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="number"
@@ -630,8 +630,8 @@ export default function ProductForm() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">
-                    Stock Quantity <span className="text-red-500">*</span>
+                  <label className="block text-xs font-medium text-gray-300 mb-1">
+                    Stock Quantity <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="number"
@@ -644,13 +644,13 @@ export default function ProductForm() {
               </div>
 
               {/* Variant Photos with Cropper */}
-              <div className="bg-gray-50/75 rounded-xl p-4 border border-gray-100 space-y-3">
+              <div className="bg-gray-900/70 rounded-xl p-4 border border-gray-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                    <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider">
                       Variant Photos ({v.photos.length}/5)
                     </h4>
-                    <p className="text-[11px] text-gray-500">
+                    <p className="text-[11px] text-gray-400">
                       Upload up to 5 photos for this variant. Photos will be cropped before saving.
                     </p>
                   </div>
@@ -667,7 +667,7 @@ export default function ProductForm() {
                       type="button"
                       disabled={v.photos.length >= 5}
                       onClick={() => handleTriggerUpload(vIndex)}
-                      className="text-xs font-semibold py-1.5 px-3 rounded-lg border border-blue-600 text-blue-600 hover:bg-blue-50 bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+                      className="text-xs font-semibold py-1.5 px-3 rounded-lg border border-blue-500 text-blue-300 hover:bg-blue-950/60 bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
                     >
                       📸 Upload & Crop Photo
                     </button>
@@ -680,7 +680,7 @@ export default function ProductForm() {
                     {v.photos.map((photo, pIdx) => (
                       <div
                         key={photo.id || pIdx}
-                        className="group relative rounded-lg border border-gray-200 overflow-hidden bg-white shadow-2xs"
+                        className="group relative rounded-lg border border-gray-700 overflow-hidden bg-gray-950 shadow-2xs"
                       >
                         <img
                           src={photo.preview || getImageUrl(photo.url)}
@@ -688,11 +688,11 @@ export default function ProductForm() {
                           className="w-full h-24 object-contain p-1"
                           onError={handleImageError}
                         />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-1 p-1">
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center space-x-1 p-1">
                           <button
                             type="button"
                             onClick={() => handleReCrop(vIndex, pIdx)}
-                            className="bg-white/90 text-gray-900 rounded p-1 text-[10px] font-bold hover:bg-white shadow-xs"
+                            className="bg-gray-800 text-white border border-gray-600 rounded p-1 text-[10px] font-bold hover:bg-gray-700 shadow-xs"
                             title="Crop again"
                           >
                             ✂️
@@ -710,7 +710,7 @@ export default function ProductForm() {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-4 border-2 border-dashed border-gray-200 rounded-lg bg-white/50">
+                  <div className="text-center py-4 border-2 border-dashed border-gray-800 rounded-lg bg-gray-900/60">
                     <p className="text-xs text-gray-400">
                       No photos added for this variant yet. Click "Upload & Crop Photo" above.
                     </p>
@@ -724,7 +724,7 @@ export default function ProductForm() {
             <button
               type="button"
               onClick={handleAddVariant}
-              className="btn-secondary text-sm py-2 px-6 flex items-center space-x-2 border-dashed border-2 border-blue-300 text-blue-700 hover:border-blue-500 hover:bg-blue-50/50"
+              className="btn-secondary text-sm py-2 px-6 flex items-center space-x-2 border-dashed border-2 border-blue-700/70 text-blue-400 hover:border-blue-500 hover:bg-blue-950/50"
             >
               <span>+</span>
               <span>Add Another Variant</span>
@@ -733,7 +733,7 @@ export default function ProductForm() {
         </div>
 
         {/* ─── Actions ───────────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-end space-x-4 border-t border-gray-200 pt-6">
+        <div className="flex items-center justify-end space-x-4 border-t border-gray-800 pt-6">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}

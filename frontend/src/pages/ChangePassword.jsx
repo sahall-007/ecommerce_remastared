@@ -52,15 +52,15 @@ export default function ChangePassword() {
       <div className="card p-8">
         <button
           onClick={() => navigate('/profile')}
-          className="text-xs text-blue-600 hover:underline mb-4 inline-block"
+          className="text-xs text-blue-400 hover:underline mb-4 inline-block"
         >
           ← Back to Profile
         </button>
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Change Password</h1>
+        <h1 className="text-2xl font-bold text-white mb-6">Change Password</h1>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-300 mb-1">
               Current Password
             </label>
             <input
@@ -70,12 +70,12 @@ export default function ChangePassword() {
               className="input-field"
             />
             {errors.currentPassword && (
-              <p className="text-xs text-red-500 mt-1">{errors.currentPassword.message}</p>
+              <p className="text-xs text-red-400 mt-1">{errors.currentPassword.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-300 mb-1">
               New Password
             </label>
             <input
@@ -85,12 +85,12 @@ export default function ChangePassword() {
               className="input-field"
             />
             {errors.newPassword && (
-              <p className="text-xs text-red-500 mt-1">{errors.newPassword.message}</p>
+              <p className="text-xs text-red-400 mt-1">{errors.newPassword.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-300 mb-1">
               Confirm New Password
             </label>
             <input
@@ -100,7 +100,7 @@ export default function ChangePassword() {
               className="input-field"
             />
             {errors.confirmNewPassword && (
-              <p className="text-xs text-red-500 mt-1">{errors.confirmNewPassword.message}</p>
+              <p className="text-xs text-red-400 mt-1">{errors.confirmNewPassword.message}</p>
             )}
           </div>
 

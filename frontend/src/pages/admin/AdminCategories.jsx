@@ -151,8 +151,8 @@ export default function AdminCategories() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Categories Management</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-white">Categories Management</h1>
+          <p className="text-sm text-gray-400 mt-0.5">
             Organize products into distinct categories. ({total} total)
           </p>
         </div>
@@ -169,14 +169,14 @@ export default function AdminCategories() {
         {loading && categories.length === 0 ? (
           <div className="p-12"><PageLoader /></div>
         ) : categories.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
+          <div className="p-12 text-center text-gray-400">
             No categories found. Click "Add Category" to create one.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-gray-50 border-b border-gray-100 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                <tr className="bg-gray-800/60 border-b border-gray-800 text-xs font-semibold text-gray-400 uppercase tracking-wider">
                   <th className="py-3 px-6">Category Name</th>
                   <th className="py-3 px-6">Description</th>
                   <th className="py-3 px-6">Products Count</th>
@@ -184,28 +184,30 @@ export default function AdminCategories() {
                   <th className="py-3 px-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-sm">
+              <tbody className="divide-y divide-gray-800 text-sm">
                 {categories.map((c) => {
                   const isDeleting = deletingId === c._id;
                   const count = c.productCount ?? c.productsCount ?? 0;
 
                   return (
-                    <tr key={c._id} className="hover:bg-gray-50/50 transition-colors">
-                      <td className="py-3.5 px-6 font-semibold text-gray-900 capitalize">
+                    <tr key={c._id} className="hover:bg-gray-850 transition-colors">
+                      <td className="py-3.5 px-6 font-semibold text-white capitalize">
                         {c.name}
                       </td>
-                      <td className="py-3.5 px-6 text-gray-500 text-xs max-w-xs truncate">
+                      <td className="py-3.5 px-6 text-gray-400 text-xs max-w-xs truncate">
                         {c.description || '—'}
                       </td>
-                      <td className="py-3.5 px-6 font-medium text-blue-600">
-                        <span className="badge bg-blue-50 text-blue-700 font-bold">
+                      <td className="py-3.5 px-6 font-medium text-blue-400">
+                        <span className="badge bg-blue-950/70 text-blue-300 border border-blue-800/60 font-bold">
                           {count} products
                         </span>
                       </td>
                       <td className="py-3.5 px-6">
                         <span
                           className={`badge ${
-                            c.isActive !== false ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
+                            c.isActive !== false
+                              ? 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/60'
+                              : 'bg-gray-800 text-gray-400 border border-gray-700'
                           }`}
                         >
                           {c.isActive !== false ? 'Active' : 'Disabled'}
@@ -214,14 +216,14 @@ export default function AdminCategories() {
                       <td className="py-3.5 px-6 text-right space-x-2 whitespace-nowrap">
                         <button
                           onClick={() => openEditModal(c)}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleOpenDelete(c)}
                           disabled={isDeleting}
-                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition-colors disabled:opacity-50"
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-800/50 transition-colors disabled:opacity-50"
                         >
                           {isDeleting ? 'Deleting...' : 'Delete'}
                         </button>
@@ -257,7 +259,7 @@ export default function AdminCategories() {
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-300 mb-1">
               Category Name
             </label>
             <input
@@ -266,11 +268,11 @@ export default function AdminCategories() {
               {...register('name')}
               className="input-field"
             />
-            {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name.message}</p>}
+            {errors.name && <p className="text-xs text-red-400 mt-1">{errors.name.message}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-gray-300 mb-1">
               Description (optional)
             </label>
             <textarea

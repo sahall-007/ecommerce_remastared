@@ -15,6 +15,7 @@ import {
 import { updateUser } from '../store/slices/authSlice';
 import Modal from '../components/common/Modal';
 import { PageLoader } from '../components/common/Loader';
+import ImageCropperModal from '../components/admin/ImageCropperModal';
 
 const addressSchema = yup.object({
   label: yup.string().required('Label is required'),
@@ -40,6 +41,10 @@ export default function Profile() {
 
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [editingAddr, setEditingAddr] = useState(null);
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [cropSourceUrl, setCropSourceUrl] = useState('');
+  const [isEditingExistingPhoto, setIsEditingExistingPhoto] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
     register,
@@ -65,20 +70,66 @@ export default function Profile() {
     loadProfile();
   }, []);
 
-  const handleImageUpload = async (e) => {
+  const getProfileImageUrl = (img) => {
+    if (!img) return '';
+    if (img.startsWith('http') || img.startsWith('data:') || img.startsWith('/uploads')) {
+      return img;
+    }
+    return `http://localhost:3000${img}`;
+  };
+
+  const handleImageSelect = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append('profileImage', file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropSourceUrl(reader.result);
+      setIsEditingExistingPhoto(false);
+      setCropperOpen(true);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleEditExistingPhoto = () => {
+    if (!user?.profileImage) return;
+    setCropSourceUrl(getProfileImageUrl(user.profileImage));
+    setIsEditingExistingPhoto(true);
+    setCropperOpen(true);
+  };
+
+  const handleRemoveProfilePhoto = async () => {
+    setUploadingImage(true);
+    const toastId = toast.loading('Removing profile photo...');
     try {
+      const res = await updateProfile({ profileImage: null });
+      const u = res.data?.data?.user;
+      setUser(u);
+      if (u) dispatch(updateUser(u));
+      toast.success('Profile photo removed', { id: toastId });
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to remove photo', { id: toastId });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleCropComplete = async (croppedBlob) => {
+    setUploadingImage(true);
+    const toastId = toast.loading('Updating profile photo...');
+    try {
+      const formData = new FormData();
+      formData.append('profileImage', croppedBlob, 'profile.jpg');
       const res = await updateProfile(formData);
       const u = res.data?.data?.user;
       setUser(u);
-      dispatch(updateUser(u));
-      toast.success('Profile image updated');
+      if (u) dispatch(updateUser(u));
+      toast.success('Profile photo updated', { id: toastId });
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to upload image');
+      toast.error(err.response?.data?.message || 'Failed to upload image', { id: toastId });
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -155,58 +206,74 @@ export default function Profile() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
+      <h1 className="text-2xl font-bold text-white">My Profile</h1>
 
       {/* Profile Info Card */}
       <div className="card p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
         {/* Profile Avatar */}
         <div className="relative group flex-shrink-0">
           <div
-            onClick={() => fileInputRef.current?.click()}
-            className="w-24 h-24 rounded-full overflow-hidden bg-blue-100 flex items-center justify-center cursor-pointer border-2 border-blue-500 shadow-sm"
+            onClick={() => !uploadingImage && fileInputRef.current?.click()}
+            className="w-24 h-24 rounded-full overflow-hidden bg-gray-900 flex items-center justify-center cursor-pointer border-2 border-blue-500 shadow-md"
           >
             {user.profileImage ? (
               <img
-                src={
-                  user.profileImage.startsWith('http')
-                    ? user.profileImage
-                    : `http://localhost:3000${user.profileImage}`
-                }
+                src={getProfileImageUrl(user.profileImage)}
                 alt={user.name}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-3xl font-bold text-blue-600">
+              <span className="text-3xl font-bold text-blue-400">
                 {user.name?.[0]?.toUpperCase() || 'U'}
               </span>
             )}
           </div>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="absolute bottom-0 right-0 bg-blue-500 text-white p-1.5 rounded-full shadow hover:bg-blue-600 transition-colors"
-            title="Change Profile Photo"
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-            </svg>
-          </button>
+          {user.profileImage ? (
+            <button
+              type="button"
+              disabled={uploadingImage}
+              onClick={handleEditExistingPhoto}
+              className="absolute bottom-0 right-0 bg-blue-600 text-white p-1.5 rounded-full shadow hover:bg-blue-700 transition-colors disabled:opacity-50"
+              title="Edit Profile Photo"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                />
+              </svg>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={uploadingImage}
+              onClick={() => fileInputRef.current?.click()}
+              className="absolute bottom-0 right-0 bg-blue-600 text-white p-1.5 rounded-full shadow hover:bg-blue-700 transition-colors disabled:opacity-50"
+              title="Upload Profile Photo"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
-            onChange={handleImageUpload}
+            onChange={handleImageSelect}
             className="hidden"
           />
         </div>
@@ -240,17 +307,17 @@ export default function Profile() {
             </div>
           ) : (
             <div className="flex items-center justify-center sm:justify-start space-x-2">
-              <h2 className="text-xl font-bold text-gray-900">{user.name}</h2>
+              <h2 className="text-xl font-bold text-white">{user.name}</h2>
               <button
                 onClick={() => setEditingName(true)}
-                className="text-xs text-blue-500 hover:underline font-medium"
+                className="text-xs text-blue-400 hover:underline font-medium"
               >
                 Edit
               </button>
             </div>
           )}
 
-          <p className="text-sm text-gray-500 mt-1">{user.email}</p>
+          <p className="text-sm text-gray-400 mt-1">{user.email}</p>
 
           <div className="mt-4">
             <button
@@ -267,8 +334,8 @@ export default function Profile() {
       <div>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Saved Addresses ({addresses.length}/3)</h2>
-            <p className="text-xs text-gray-500">Manage delivery addresses for faster checkout</p>
+            <h2 className="text-lg font-bold text-white">Saved Addresses ({addresses.length}/3)</h2>
+            <p className="text-xs text-gray-400">Manage delivery addresses for faster checkout</p>
           </div>
           {addresses.length < 3 && (
             <button onClick={openAddModal} className="btn-primary text-sm py-2 px-4">
@@ -278,7 +345,7 @@ export default function Profile() {
         </div>
 
         {addresses.length === 0 ? (
-          <div className="card p-8 text-center text-gray-500 text-sm">
+          <div className="card p-8 text-center text-gray-400 text-sm">
             No addresses saved yet. Add up to 3 addresses.
           </div>
         ) : (
@@ -286,24 +353,24 @@ export default function Profile() {
             {addresses.map((addr) => (
               <div key={addr._id} className="card p-5 flex flex-col justify-between">
                 <div>
-                  <span className="badge bg-blue-50 text-blue-700 font-semibold uppercase text-xs mb-2">
+                  <span className="badge bg-blue-950/70 text-blue-300 border border-blue-800/60 font-semibold uppercase text-xs mb-2">
                     {addr.label}
                   </span>
-                  <p className="text-sm font-medium text-gray-900">{addr.street}</p>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-sm font-medium text-white">{addr.street}</p>
+                  <p className="text-xs text-gray-400 mt-1">
                     {addr.city}, {addr.state} - {addr.pincode}
                   </p>
                 </div>
-                <div className="flex space-x-3 mt-4 pt-3 border-t border-gray-100 text-xs font-medium">
+                <div className="flex space-x-3 mt-4 pt-3 border-t border-gray-800 text-xs font-medium">
                   <button
                     onClick={() => openEditModal(addr)}
-                    className="text-blue-600 hover:underline"
+                    className="text-blue-400 hover:underline"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDeleteAddress(addr._id)}
-                    className="text-red-500 hover:underline"
+                    className="text-red-400 hover:underline"
                   >
                     Delete
                   </button>
@@ -322,29 +389,29 @@ export default function Profile() {
       >
         <form onSubmit={handleSubmit(handleSaveAddress)} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Label</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Label</label>
             <input type="text" placeholder="Home, Work, etc." {...register('label')} className="input-field" />
             {errors.label && <p className="text-xs text-red-500 mt-1">{errors.label.message}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Street</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Street</label>
             <input type="text" placeholder="Street address" {...register('street')} className="input-field" />
             {errors.street && <p className="text-xs text-red-500 mt-1">{errors.street.message}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">City</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">City</label>
               <input type="text" placeholder="City" {...register('city')} className="input-field" />
               {errors.city && <p className="text-xs text-red-500 mt-1">{errors.city.message}</p>}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">State</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">State</label>
               <input type="text" placeholder="State" {...register('state')} className="input-field" />
               {errors.state && <p className="text-xs text-red-500 mt-1">{errors.state.message}</p>}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Pincode</label>
+            <label className="block text-sm font-medium text-gray-300 mb-1">Pincode</label>
             <input type="text" maxLength={6} placeholder="6-digit pincode" {...register('pincode')} className="input-field" />
             {errors.pincode && <p className="text-xs text-red-500 mt-1">{errors.pincode.message}</p>}
           </div>
@@ -358,6 +425,14 @@ export default function Profile() {
           </div>
         </form>
       </Modal>
+
+      <ImageCropperModal
+        isOpen={cropperOpen}
+        onClose={() => setCropperOpen(false)}
+        imageSrc={cropSourceUrl}
+        onCropComplete={handleCropComplete}
+        onRemove={isEditingExistingPhoto ? handleRemoveProfilePhoto : undefined}
+      />
     </div>
   );
 }

@@ -73,7 +73,7 @@ export default function SearchBar() {
           onKeyDown={handleKeyDown}
           onFocus={() => results.length > 0 && setOpen(true)}
           placeholder="Search for mobiles, laptops..."
-          className="w-full pl-11 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-900 placeholder-gray-400 font-medium text-sm shadow-sm transition-all"
+          className="w-full pl-11 pr-10 py-3 border border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent bg-gray-900 text-gray-100 placeholder-gray-500 font-medium text-sm shadow-md transition-all"
         />
         {loading && (
           <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -82,15 +82,15 @@ export default function SearchBar() {
 
       {/* Search Results Dropdown */}
       {open && results.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 overflow-hidden divide-y divide-gray-100 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute top-full left-0 right-0 mt-2 bg-[#111827] rounded-xl shadow-2xl border border-gray-800 z-50 overflow-hidden divide-y divide-gray-800 animate-in fade-in slide-in-from-top-1 duration-150">
           {results.map((product) => (
             <div
               key={product._id}
               onClick={() => handleSelect(product)}
-              className="flex items-center space-x-3.5 px-4 py-3 hover:bg-slate-100/80 cursor-pointer transition-colors duration-150 group"
+              className="flex items-center space-x-3.5 px-4 py-3 hover:bg-gray-800/80 cursor-pointer transition-colors duration-150 group"
             >
               {/* Product Image on the Left */}
-              <div className="w-12 h-12 rounded-lg bg-gray-50 border border-gray-200/80 p-1 flex items-center justify-center flex-shrink-0 group-hover:border-blue-300 transition-colors">
+              <div className="w-12 h-12 rounded-lg bg-gray-950 border border-gray-800 p-1 flex items-center justify-center flex-shrink-0 group-hover:border-blue-500/50 transition-colors">
                 <img
                   src={getImageUrl(product.images?.[0] || product.image)}
                   alt={product.name}
@@ -101,11 +101,11 @@ export default function SearchBar() {
 
               {/* Product Name on the Right (No Price) */}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 truncate transition-colors">
+                <p className="text-sm font-semibold text-gray-100 group-hover:text-blue-400 truncate transition-colors">
                   {product.name}
                 </p>
                 {product.brand && (
-                  <p className="text-xs text-gray-500 capitalize mt-0.5">
+                  <p className="text-xs text-gray-400 capitalize mt-0.5">
                     {product.brand} {product.category ? `• ${product.category}` : ''}
                   </p>
                 )}
@@ -113,7 +113,7 @@ export default function SearchBar() {
 
               {/* Arrow Indicator */}
               <svg
-                className="w-4 h-4 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all flex-shrink-0"
+                className="w-4 h-4 text-gray-500 group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all flex-shrink-0"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

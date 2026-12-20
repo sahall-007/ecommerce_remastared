@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { authenticate, requireAuth } = require('../middlewares/auth');
+const upload = require('../middlewares/upload');
 const {
   getProfile,
   updateProfile,
@@ -13,7 +14,7 @@ const {
 router.use(authenticate, requireAuth);
 
 router.get('/profile', getProfile);
-router.put('/profile', updateProfile);
+router.put('/profile', upload.single('profileImage'), updateProfile);
 router.post('/address', addAddress);
 router.put('/address/:addressId', updateAddress);
 router.delete('/address/:addressId', deleteAddress);

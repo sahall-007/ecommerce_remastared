@@ -2,7 +2,15 @@ const express = require('express');
 const router = express.Router();
 const Joi = require('joi');
 const validate = require('../middlewares/validate');
-const { register, login, guest, refresh, logout } = require('../controllers/authController');
+const {
+  register,
+  login,
+  guest,
+  refresh,
+  logout,
+  githubAuth,
+  githubCallback,
+} = require('../controllers/authController');
 
 const registerSchema = Joi.object({
   name: Joi.string().min(2).max(50).required(),
@@ -20,5 +28,7 @@ router.post('/login', validate(loginSchema), login);
 router.post('/guest', guest);
 router.post('/refresh', refresh);
 router.post('/logout', logout);
+router.get('/github', githubAuth);
+router.get('/github/callback', githubCallback);
 
 module.exports = router;

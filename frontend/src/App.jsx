@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Toaster } from 'react-hot-toast';
+import { Toaster, ToastBar } from 'react-hot-toast';
 import toast from 'react-hot-toast';
 
 import Navbar from './components/common/Navbar';
@@ -24,6 +24,7 @@ import Profile from './pages/Profile';
 import ChangePassword from './pages/ChangePassword';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import GithubCallback from './pages/GithubCallback';
 import NotFound from './pages/NotFound';
 
 // Admin Pages
@@ -42,7 +43,7 @@ import { getProfile } from './api/user';
 
 function StoreLayout({ children }) {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+    <div className="min-h-screen flex flex-col bg-[#0b0f19] text-gray-100">
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
@@ -93,7 +94,55 @@ function AppContent() {
 
   return (
     <>
-      <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#111827',
+            color: '#f9fafb',
+            border: '1px solid #374151',
+            borderRadius: '0.75rem',
+            boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
+          },
+          success: {
+            iconTheme: {
+              primary: '#10b981',
+              secondary: '#111827',
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: '#ef4444',
+              secondary: '#111827',
+            },
+          },
+        }}
+      >
+        {(t) => (
+          <ToastBar toast={t}>
+            {({ icon, message }) => (
+              <div className="flex items-center gap-2 w-full">
+                {icon}
+                <div className="flex-1 text-sm">{message}</div>
+                {t.type !== 'loading' && (
+                  <button
+                    type="button"
+                    onClick={() => toast.dismiss(t.id)}
+                    aria-label="Close notification"
+                    className="ml-1 p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors flex-shrink-0"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            )}
+          </ToastBar>
+        )}
+      </Toaster>
       <Routes>
         {/* Admin Section (Standalone Sidebar Layout) */}
         <Route
@@ -247,6 +296,14 @@ function AppContent() {
           element={
             <StoreLayout>
               <Register />
+            </StoreLayout>
+          }
+        />
+        <Route
+          path="/auth/github/callback"
+          element={
+            <StoreLayout>
+              <GithubCallback />
             </StoreLayout>
           }
         />

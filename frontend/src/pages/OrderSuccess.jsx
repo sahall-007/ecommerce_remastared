@@ -8,23 +8,23 @@ export default function OrderSuccess() {
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
       <div className="card p-8 sm:p-12 max-w-md w-full text-center">
         {/* Success checkmark */}
-        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 ring-8 ring-green-50 animate-bounce">
+        <div className="w-20 h-20 bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 rounded-full flex items-center justify-center mx-auto mb-6 ring-8 ring-emerald-950/40 animate-bounce">
           <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
           </svg>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
           Order Placed Successfully!
         </h1>
-        <p className="text-gray-500 text-sm mb-6">
+        <p className="text-gray-400 text-sm mb-6">
           Thank you for your purchase. We are getting your order ready to be shipped.
         </p>
 
         {orderId && (
-          <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 mb-8">
+          <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 mb-8">
             <span className="text-xs text-gray-400 block uppercase tracking-wider">Order ID</span>
-            <span className="text-sm font-semibold text-gray-800 break-all">{orderId}</span>
+            <span className="text-sm font-semibold text-gray-200 break-all">{orderId}</span>
           </div>
         )}
 
