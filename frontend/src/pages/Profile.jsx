@@ -45,6 +45,7 @@ export default function Profile() {
   const [cropSourceUrl, setCropSourceUrl] = useState('');
   const [isEditingExistingPhoto, setIsEditingExistingPhoto] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [imgLoadError, setImgLoadError] = useState(false);
 
   const {
     register,
@@ -124,6 +125,7 @@ export default function Profile() {
       const res = await updateProfile(formData);
       const u = res.data?.data?.user;
       setUser(u);
+      setImgLoadError(false);
       if (u) dispatch(updateUser(u));
       toast.success('Profile photo updated', { id: toastId });
     } catch (err) {
@@ -216,10 +218,11 @@ export default function Profile() {
             onClick={() => !uploadingImage && fileInputRef.current?.click()}
             className="w-24 h-24 rounded-full overflow-hidden bg-gray-900 flex items-center justify-center cursor-pointer border-2 border-blue-500 shadow-md"
           >
-            {user.profileImage ? (
+            {user.profileImage && !imgLoadError ? (
               <img
                 src={getProfileImageUrl(user.profileImage)}
                 alt={user.name}
+                onError={() => setImgLoadError(true)}
                 className="w-full h-full object-cover"
               />
             ) : (

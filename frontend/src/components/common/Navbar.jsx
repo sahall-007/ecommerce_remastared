@@ -9,6 +9,7 @@ import useAuth from '../../hooks/useAuth';
 import { useState, useRef, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import * as authAPI from '../../api/auth';
+import { getImageUrl } from '../../utils/imageHelper';
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -17,7 +18,12 @@ export default function Navbar() {
   const cartCount = useSelector(selectItemCount);
   const wishlistCount = useSelector(selectWishlistCount);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [user?.profileImage]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -120,10 +126,19 @@ export default function Navbar() {
                   onClick={() => setDropdownOpen(!dropdownOpen)}
                   className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-800 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-xs">
-                    <span className="text-white text-sm font-medium">
-                      {user?.name?.[0]?.toUpperCase() || 'U'}
-                    </span>
+                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center shadow-xs overflow-hidden border border-blue-500/60">
+                    {user?.profileImage && !imgError ? (
+                      <img
+                        src={getImageUrl(user.profileImage)}
+                        alt={user?.name || 'User'}
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-white text-sm font-medium">
+                        {user?.name?.[0]?.toUpperCase() || 'U'}
+                      </span>
+                    )}
                   </div>
                   <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
